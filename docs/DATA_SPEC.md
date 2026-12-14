@@ -32,6 +32,45 @@ Canonical suffix IDs in the pilot are `PL`, one of `POSS_1SG`, `POSS_2SG`, `POSS
 
 The initial contract requires `segments[0] == root` and `len(segments) == len(morphemes) + 1`; it therefore supports regular roots without stem alternation. A form such as `kitap → kitabı` needs explicit underlying-root/surface-stem alignment and a new contract version before admission. This restriction avoids silently conflating roots and surface stems.
 
+## Pilot data handoff for #3 (proposal)
+
+For the root-generalization pilot, `prepare-run` first validates the release
+and then writes `pilot_handoff.json`. Its SHA-256 is in
+`manifest.json → inputs.pilot_handoff`. Resolve each `example_id` to exactly
+one dataset `id` under that dataset hash. Preserve JSONL record order in
+every filtered list. Never sort the IDs or infer labels from their spelling.
+
+- A pair must contain exactly one real and one nonce example **per complete
+  five-feature bundle**, including nulls for inapplicable targets. Check both sides even in
+  training pairs. A one-sided or duplicate reading stops pilot preparation.
+  The ordinary release validator checks root membership separately.
+- Exclude every unresolved analysis of an ambiguous isolated form before
+  assembly. Remove the corresponding bundle from the paired paradigm too.
+  Keep reasons and count losses. For example, `evin` admits both a genitive
+  and a second-person possessed reading. A single stored row does not
+  establish that its analysis is unique.
+- `cache_ids` contains accepted real training IDs selected by
+  `probe_training_records` and both sides of dev and test in dataset order.
+  Nonce members of training pairs remain only in the dataset for audit.
+- `tasks[feature].labels` follows schema enum order with JSON null removed.
+  `tasks[feature].ids` partitions applicable IDs into the groups below.
+  For example, `gölümüzden` has noun Number Sing, Case Abl, Possession Yes,
+  Person[psor] 1 and Number[psor] Plur. An unpossessed noun contributes to
+  three targets. It cannot enter either possessor task. Verbal agreement is
+  outside this contract.
+
+| ID group | Use |
+| --- | --- |
+| `fit` | Real training rows only, including vocabulary, scaling and majority counts |
+| `dev_real` | Proposed selection set for regularization and any headline layer |
+| `dev_nonce` | Paired diagnostic after selection |
+| `test_real`, `test_nonce` | Paired evaluation after choices are locked |
+
+Empty groups stay visible. An absent gold class has zero support and an
+undefined class score. Report unsupported groups explicitly. A supported
+class with zero predictions has F1 zero. The handoff alone cannot establish
+adequate training support or authorize inspecting test scores.
+
 ## Validation levels
 
 ```powershell
