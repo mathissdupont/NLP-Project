@@ -10,6 +10,47 @@
       "redistribution": "undecided",
       "approved_for_research": false,
       "role": "Schema demonstration only; not a lexicon or nonce screening resource"
+    },
+    {
+      "source_id": "ud-tr-gb",
+      "title": "UD Turkish GB (Çağrı Çöltekin, grammar examples from Göksel and Kerslake, 2005)",
+      "location": "https://raw.githubusercontent.com/UniversalDependencies/UD_Turkish-GB/09385650513c9f7596d2ccc0f9e4acd3a0322f4d/tr_gb-ud-test.conllu",
+      "version": "09385650513c9f7596d2ccc0f9e4acd3a0322f4d",
+      "sha256": "d7c9fc7c4a80efa9c9f720107ef557c8ce3824468613551712acbcd4c8afc0f0",
+      "license": "CC BY-SA 4.0 https://creativecommons.org/licenses/by-sa/4.0/",
+      "license_evidence": "https://github.com/UniversalDependencies/UD_Turkish-GB/blob/09385650513c9f7596d2ccc0f9e4acd3a0322f4d/LICENSE.txt",
+      "redistribution": "Keep the corpus local. Credit the source, link the license, indicate changes and share adaptations under CC BY-SA 4.0. Review attribution and terms before any data release.",
+      "approved_for_research": true,
+      "record_root_types": [
+        "real"
+      ],
+      "role": "Select real NOUN lemma candidates. Screen all nonce queries against FORM and LEMMA."
+    },
+    {
+      "source_id": "zemberek-master",
+      "title": "Zemberek-NLP master dictionary (Ahmet A. Akın and Mehmet D. Akın)",
+      "location": "https://raw.githubusercontent.com/ahmetaa/zemberek-nlp/86304da6e1231fbbc8672099cf6215f13168c771/morphology/src/main/resources/tr/master-dictionary.dict",
+      "version": "86304da6e1231fbbc8672099cf6215f13168c771",
+      "sha256": "7d4d4eaf9e9d1a337f8b75fdac4c7d8fc82ee24aa138af5221f7514ae527a01f",
+      "license": "Apache-2.0 at repository level https://www.apache.org/licenses/LICENSE-2.0",
+      "license_evidence": "https://github.com/ahmetaa/zemberek-nlp/blob/86304da6e1231fbbc8672099cf6215f13168c771/LICENSE",
+      "redistribution": "Local lookup only. Do not ship dictionary entries. Check file-specific rights and applicable notices before any redistribution.",
+      "approved_for_research": true,
+      "record_root_types": [],
+      "role": "Exact headword screening only. No morphological analyzer or training use."
+    },
+    {
+      "source_id": "pilot-nonce-v1",
+      "title": "Project-authored matched nonce candidates",
+      "location": "docs/DATA_SPEC.md#candidate-pairs",
+      "version": "pilot-v1",
+      "license": "Internal research use of original project material. No public project license selected.",
+      "redistribution": "Withhold records until contributor permissions and applicable source terms have been reviewed.",
+      "approved_for_research": true,
+      "record_root_types": [
+        "nonce"
+      ],
+      "role": "Original nonce generation only. Record the paired real source and generation log. Both external screens are required."
     }
   ]
 }
