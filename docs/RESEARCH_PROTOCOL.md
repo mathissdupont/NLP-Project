@@ -33,6 +33,47 @@ Use all non-special target-word subwords for mean pooling. Treat the embedding o
 
 Train the root-generalization and real-to-nonce probes on real roots only. A record's split is its root-pair assignment: nonce members of training pairs can be retained in the dataset for audit, but must not enter probe fitting. The `probe_training_records` selector returns only accepted real-root training forms. The future fitting pipeline must use this selector after release validation.
 
+## Pilot interfaces for team review (#3)
+
+Use the [ordered ID lists](DATA_SPEC.md#pilot-data-handoff-for-3-proposal)
+from the prepared run. The proposed selection rule fits only on real
+training IDs, tunes on real development IDs and uses the same frozen
+classifier on both evaluation sides. Record selection decisions before
+looking at nonce diagnostics or test outcomes.
+
+**Representation proposal for #8 and #9.** For each model, pooling mode and
+layer, deliver a finite float32 matrix of shape `[N, H]` after pooling.
+`N` equals the number of retained cache IDs. `H` comes from the pinned
+encoder configuration. Include layer 0 and every encoder block output.
+Store the ordered example IDs, layer index, checkpoint and tokenizer
+revisions, dataset/config/handoff hashes, pooling, token offsets, subword
+counts, shape, dtype and exclusion reasons alongside the matrix. Exclude
+special tokens from pooling. Record alignment failures by ID. For shared
+comparisons, remove both members of each affected evaluation bundle,
+apply the same retained IDs to baselines, recount support and preserve
+the original lists. Version the exclusion mask. A permutation, duplicate,
+missing or extra ID after masking invalidates the join. Use
+`data.handoff.check_ordered_ids` before indexing a layer or scoring a group.
+
+**Prediction proposal for #10–12.** Store one JSONL row per applicable ID
+in the order of its retained group. Include `run_id`, `example_id`,
+`pair_id`, `root_type`, `split`, `condition`, `model`, `layer`, `feature`,
+`seed`, `gold` and `prediction`. Use the configured condition
+`root_generalization` for both sides. Separate them by root type.
+Give each baseline its own model name and a null layer. For a given
+run/model/layer/feature/seed/condition, require one prediction per expected
+ID, matching dataset metadata and gold label. Validate both labels against
+the fixed inventory. Never substitute absent predictions with a class.
+The preparation command supplies ID lists only. Cache and prediction
+producers remain separate deliverables.
+
+**Isolation.** Record every pilot version and its family inventory,
+including rejected candidates. Before the main freeze, exclude pilot
+families using normalized roots and derivation links even if IDs change.
+For any revised screening, ambiguity policy, feature mask or split, log the
+reason, inspected outputs and impact in DECISIONS.md. Version the affected
+data and manifests, invalidate stale caches and repeat support checks.
+
 ## Conditions and controls
 
 1. **Root generalization:** Held-out real roots with familiar bundles.

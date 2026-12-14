@@ -12,6 +12,7 @@ from tempfile import TemporaryDirectory
 import unittest
 
 from turkish_morphology.config import load_config, require_pinned_models
+from turkish_morphology.data.handoff import check_ordered_ids, label_inventory, pilot_handoff
 from turkish_morphology.data.validation import (
     load_jsonl, probe_training_records, validate_records,
 )
@@ -134,6 +135,61 @@ class DatasetIntegrityTests(unittest.TestCase):
         self.assertTrue(any("one real and one nonce" in error for error in report.errors))
 
 
+class PilotHandoffTests(unittest.TestCase):
+    def test_only_applicable_targets_use_the_same_ordered_subset(self):
+        records = release_fixture()
+        # Add a matched singular noun + plural possessor to each training side.
+        for row, suffix in zip(deepcopy(records[:2]), ["imiz", "ümüz"]):
+            row.update(id=row["id"] + "-poss", surface=row["root"] + suffix,
+                       segments=[row["root"], suffix], morphemes=["POSS_1PL"])
+            row["features"].update({"Possession": "Yes", "Person[psor]": "1",
+                                    "Number[psor]": "Plur"})
+            records.insert(0, row)
+        self.assertTrue(validate_records(records, release=True, sources=SOURCE).valid)
+        handoff = pilot_handoff(records, list(label_inventory()))
+        self.assertEqual(handoff["cache_ids"], [
+            "train-real-poss", "train-real", "dev-real", "dev-nonce", "test-real", "test-nonce"
+        ])
+        tasks = handoff["tasks"]
+        self.assertEqual(tasks["Number"]["ids"]["fit"], ["train-real-poss", "train-real"])
+        self.assertEqual(tasks["Number[psor]"]["ids"]["fit"], ["train-real-poss"])
+        self.assertEqual(tasks["Person[psor]"]["labels"], ["1", "2", "3"])
+        self.assertEqual(tasks["Person[psor]"]["ids"]["dev_nonce"], [])
+        self.assertEqual(tasks["Case"]["labels"], ["Nom", "Acc", "Dat", "Loc", "Abl", "Gen"])
+        for group in ("dev_real", "dev_nonce", "test_real", "test_nonce"):
+            self.assertEqual(tasks["Case"]["ids"][group], [group.replace("_", "-")])
+
+    def test_pair_comparison_checks_all_features_before_filtering(self):
+        for index in (1, 3, 5):
+            with self.subTest(split=index):
+                records = release_fixture()
+                row = records[index]
+                suffix = "lar" if row["root"] == "nıp" else "ler"
+                row.update(surface=row["root"] + suffix, segments=[row["root"], suffix],
+                           morphemes=["PL"])
+                row["features"]["Number"] = "Plur"
+                self.assertTrue(validate_records(records, release=True, sources=SOURCE).valid)
+                with self.assertRaisesRegex(ValueError, "unmatched real/nonce"):
+                    pilot_handoff(records, ["Case"])
+
+    def test_duplicate_bundle_cannot_reweight_a_pair(self):
+        rows = release_fixture()
+        with self.assertRaisesRegex(ValueError, "duplicate analysis"):
+            pilot_handoff(rows + [rows[-1]], ["Number"])
+
+    def test_staging_examples_cannot_become_a_pilot_handoff(self):
+        rows = load_jsonl(REPO / "data/examples/nominal.jsonl")
+        with self.assertRaisesRegex(ValueError, "accepted, partitioned"):
+            pilot_handoff(rows, ["Number"])
+
+    def test_alignment_rejects_permutations_duplicates_missing_extra_and_wrong_ids(self):
+        expected = ["b", "a"]
+        check_ordered_ids(expected, ["b", "a"])
+        for bad in (["a", "b"], ["b", "b"], ["b"], ["b", "a", "c"], ["b", "c"]):
+            with self.subTest(observed=bad), self.assertRaises(ValueError):
+                check_ordered_ids(expected, bad)
+
+
 class ConfigurationAndRunTests(unittest.TestCase):
     def test_pilot_config_has_pinned_revisions_for_all_models(self):
         config = load_config(REPO / "configs/pilot.toml")
@@ -170,6 +226,10 @@ class ConfigurationAndRunTests(unittest.TestCase):
             manifest = json.loads((run_dir / "manifest.json").read_text(encoding="utf-8"))
             self.assertEqual(manifest["status"], "prepared")
             self.assertNotIn("metrics", manifest)
+            entry = manifest["inputs"]["pilot_handoff"]
+            handoff = json.loads((run_dir / entry["file"]).read_text(encoding="utf-8"))
+            self.assertEqual(handoff["tasks"]["Case"]["ids"]["fit"], ["train-real"])
+            self.assertNotIn("train-nonce", handoff["cache_ids"])
             self.assertEqual(manifest["dataset_summary"]["probe_training_records"], 1)
             for entry in manifest["inputs"].values():
                 self.assertEqual(entry["sha256"], sha256(run_dir / entry["file"]))

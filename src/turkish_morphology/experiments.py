@@ -12,6 +12,7 @@ import sys
 from uuid import uuid4
 
 from .config import load_config, require_pinned_models
+from .data.handoff import pilot_handoff
 from .data.validation import load_jsonl, probe_training_records, validate_records
 
 
@@ -64,6 +65,13 @@ def prepare_run(config_path: Path, dataset_path: Path, sources_path: Path, outpu
         if not report.valid:
             raise ValueError("Dataset is not releasable:\n" + "\n".join(report.errors))
         training = probe_training_records(records)
+        inputs = {"config": "config.toml", "dataset": "dataset.jsonl", "sources": "sources.json"}
+        if snapshot_config["experiment"].get("stage") == "pilot":
+            handoff = pilot_handoff(records, snapshot_config["experiment"]["targets"])
+            inputs["pilot_handoff"] = "pilot_handoff.json"
+            with (run_dir / inputs["pilot_handoff"]).open("x", encoding="utf-8", newline="\n") as stream:
+                json.dump(handoff, stream, ensure_ascii=False, indent=2)
+                stream.write("\n")
         environment = sorted(
             [{"name": dist.metadata["Name"], "version": dist.version} for dist in metadata.distributions()],
             key=lambda item: (item["name"] or "").lower(),
@@ -77,7 +85,7 @@ def prepare_run(config_path: Path, dataset_path: Path, sources_path: Path, outpu
             "models": [model for model in snapshot_config["models"] if model["enabled"]],
             "inputs": {
                 name: {"file": filename, "sha256": sha256(run_dir / filename)}
-                for name, filename in (("config", "config.toml"), ("dataset", "dataset.jsonl"), ("sources", "sources.json"))
+                for name, filename in inputs.items()
             },
             "dataset_summary": {
                 "records": report.records, "roots": report.roots, "pairs": report.pairs,
