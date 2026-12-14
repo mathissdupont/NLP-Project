@@ -23,6 +23,21 @@ The suggested development policy selects on real examples only to preserve
 a transfer diagnostic on nonce examples. The alternative of tuning on both
 populations would change that interpretation.
 
+For paired comparisons, apply the union of alignment exclusions to the
+same feature bundles on both sides. Keeping unequal subsets could change
+the measured gap. This may reduce already sparse class support. Preserve
+the original handoff and recount support after filtering.
+
+| Review area | Proposed check before closing #3 | State |
+| --- | --- | --- |
+| Halil · data | Inspect ambiguous forms and paired exclusions. Confirm the noun/possessor distinction and training mask. | Pending |
+| Fatmanur · representations | Confirm the pooled float32 layer layout, offsets, ordering and exclusion log. | Pending |
+| Samet · evaluation | Confirm fixed labels, real-dev selection, baseline layer convention and unsupported classes. | Pending |
+| Team · isolation | Confirm the versioned family overlap audit and change log before main evaluation. | Pending |
+
+Record actual review links, dates and agreed revisions here when available.
+The offline checks run with `python -m unittest discover -s tests -p test_research_integrity.py -v`.
+
 Affected files include DATA_SPEC.md, RESEARCH_PROTOCOL.md, data/handoff.py
 and experiments.py. No main-test results inspected and no existing results
 changed. Pending team review of data, cache layout, development policy and

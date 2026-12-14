@@ -52,8 +52,17 @@ special tokens from pooling. Record alignment failures by ID. For shared
 comparisons, remove both members of each affected evaluation bundle,
 apply the same retained IDs to baselines, recount support and preserve
 the original lists. Version the exclusion mask. A permutation, duplicate,
-missing or extra ID after masking invalidates the join. Use
-`data.handoff.check_ordered_ids` before indexing a layer or scoring a group.
+missing or extra ID after masking invalidates the join.
+
+The [handoff checks](../src/turkish_morphology/data/handoff.py) run without
+the ML stack. Pass the union of failed IDs and their reasons to
+`apply_exclusions(original, records, reasons)` once. It returns a filtered
+copy with the exclusions recorded. A missing training vector removes only
+that real example from fitting. A missing evaluation vector also removes
+the matching feature bundle on the other side. Save the filtered copy and
+its SHA-256 alongside the cache. Use that copy for every compared model.
+Call `check_layer(filtered, example_ids, matrix, hidden_size=H)` on each
+pooled CPU buffer. The check reads the actual shape, type and values.
 
 **Prediction proposal for #10–12.** Store one JSONL row per applicable ID
 in the order of its retained group. Include `run_id`, `example_id`,
@@ -64,8 +73,20 @@ Give each baseline its own model name and a null layer. For a given
 run/model/layer/feature/seed/condition, require one prediction per expected
 ID, matching dataset metadata and gold label. Validate both labels against
 the fixed inventory. Never substitute absent predictions with a class.
-The preparation command supplies ID lists only. Cache and prediction
-producers remain separate deliverables.
+Call `check_prediction_group` on each dev/test group before scoring. Pass
+expected run, model, layer, seed, group and feature from the evaluation
+plan independently of the rows being checked. A valid but incorrect label
+is a model error to score. A missing prediction invalidates the group.
+An inapplicable group has no rows and no score. Extraction, fitting and
+metric computation remain separate deliverables.
+
+For example, the synthetic fixture in the tests has a real development
+example with a nominative gold label. This row is valid input to scoring
+even though the illustrative prediction is wrong.
+
+```json
+{"run_id":"synthetic","example_id":"dev-real","pair_id":"pair-dev","root_type":"real","split":"dev","condition":"root_generalization","model":"encoder","layer":0,"feature":"Case","seed":13,"gold":"Nom","prediction":"Acc"}
+```
 
 **Isolation.** Record every pilot version and its family inventory,
 including rejected candidates. Before the main freeze, exclude pilot
@@ -73,6 +94,10 @@ families using normalized roots and derivation links even if IDs change.
 For any revised screening, ambiguity policy, feature mask or split, log the
 reason, inspected outputs and impact in DECISIONS.md. Version the affected
 data and manifests, invalidate stale caches and repeat support checks.
+Record hashes of the pilot inventories, the proposed main-test inventory
+and the overlap report before opening main-test results. Resolve every
+overlap or unknown family link first. A successful pilot handoff does
+not establish main-test isolation.
 
 ## Conditions and controls
 
