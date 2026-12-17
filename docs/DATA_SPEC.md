@@ -86,8 +86,127 @@ These checks do not certify class balance, sample size, phonotactics, vowel harm
 
 Keep original reference sources unchanged in `data/raw/`; write derived records to `data/processed/`. Frozen split manifests belong in `data/splits/` and must list dataset version/hash, condition, seed, pair/root/example IDs, and holdout rules. Their construction is an assigned implementation task.
 
-## Source registry and review
+## Source scope for the pilot
 
-Every accepted source must record its title, location, version or retrieval date, license/terms, allowed redistribution, and screening role. The initial registry contains only the illustrative example source and has no approved research-data source.
+The [registry](../data/source_registry.json) pins the download URLs, versions,
+license evidence, permitted uses and SHA-256 digests checked on 2026-12-14.
+Here `approved_for_research` permits local use within the listed role.
+`record_root_types` limits which records may cite that source at release.
+These decisions are subject to team review in #4. They grant no human
+validation of a candidate or permission to publish a dataset.
 
-For each released nonce root, retain exact screening resources/versions, queried root and inflections, results, and reviewer decisions. `screening_status=passed` is a human-audited record, not proof of absence in encoder pretraining. Review each candidate with at least two team members and resolve disagreements before marking it accepted.
+| ID | Pilot use | Limits |
+| --- | --- | --- |
+| `ud-tr-gb` | Select candidate noun lemmas and search all word forms and lemmas in UD Turkish GB. Credit Çağrı Çöltekin and the grammar examples of Göksel and Kerslake (2005). | A grammar sample has limited lexical coverage. The upstream filename contains “test” but this is reference data only. Preserve attribution and comply with CC BY-SA 4.0 for adaptations. |
+| `zemberek-master` | Search headwords in the Zemberek-NLP master dictionary. | Lookup only. This file omits other dictionaries and does not enumerate inflections. Do not use as the record source. |
+| `pilot-nonce-v1` | Author new candidates under the pairing rules below. | Keep the link to the real member and its source. Withhold publication pending rights review. |
+| `illustrative-readme` | Staging examples only. | Ineligible for research. |
+
+Keep raw bytes local. Any change of source, hash or screening method requires
+a new version, a terms check and a fresh screen of the complete inventory.
+For a public release, document changes, contributors, license compatibility
+and required notices separately. Do not copy corpus sentences or dictionary
+entries into logs.
+
+## Candidate pairs
+
+1. Take lowercase Turkish common noun candidates from integer-ID UD tokens
+   with `UPOS=NOUN`. Save the source ID, sentence ID, token ID and original
+   lemma. Verify the lemma is an independent simple noun. UD lemmas may
+   point to a derivational base. Reconstruct labels independently for each
+   generated form. Use NFC and the Turkish alphabet, with `I → ı`, `İ → i`.
+2. Stratify regular stems by final vowel class (a/ı, e/i, o/u, ö/ü) and
+   ending (vowel, voiceless consonant, other consonant). Exclude proper
+   names, abbreviations, compounds with inherent possession, exceptional
+   harmony, vowel loss, gemination and stem changes such as kitap → kitabı.
+   Check the actual paradigm before admitting a final stop.
+3. For each eligible stem preserve its vowel/consonant pattern, length,
+   last vowel and ending class. Replace one or more consonants with
+   different Turkish consonants, preserving the final voicing class.
+   Use a seeded generator and log its version, seed, input order, edits,
+   attempt number and rejection reason by pair ID. Reject unchanged forms,
+   impossible clusters, repeated roots and transparent words or names.
+   If no plausible match exists, replace the pair. Report losses by stratum.
+4. Build the same bundles on both roots before splitting. Keep a log of
+   excluded variants. For an ambiguous member drop the corresponding bundle
+   on both sides, then recount support. Do not invent readings to fill gaps.
+
+## Annotation guide for regular nouns
+
+Read from left to right, updating harmony after **each** suffix. `A` is
+`a` after a back vowel, `e` after a front vowel. `I` is `ı, i, u, ü` after
+`a/ı, e/i, o/u, ö/ü` respectively. `D` is `t` immediately after
+`ç f h k p s ş t` and `d` elsewhere. Attach buffers to the following
+suffix in the same segment.
+
+| Slot | Rule | Check |
+| --- | --- | --- |
+| Noun number | Singular has no suffix. Plural adds `lAr`. | göl-ler, okul-lar |
+| Possessor 1SG / 2SG | After consonants use `Im / In`, after vowels `m / n`. | ev-im, masa-n |
+| Possessor 1PL / 2PL | After consonants use `ImIz / InIz`, after vowels `mIz / nIz`. | göl-ler-imiz, masa-nız |
+| Possessor 3SG | Use `I` after consonants and `sI` after vowels. | masa-sı |
+| Possessor 3PL | A singular noun takes `lArI`. After noun plural the surface only has one `lAr`, followed by `I`. | ev-leri and ev-ler-i coincide. Exclude unresolved readings. |
+| Case | Nom has no suffix. Acc `I` and Dat `A` take initial `y` after vowels. Gen `In` takes initial `n` after vowels. Loc `DA`, Abl `DAn`. | masa-yı, masa-ya, masa-nın, taş-ta, göl-ler-imiz-den |
+| Case after 3rd person possession | Use `nI, nA, nDA, nDAn, nIn` for Acc, Dat, Loc, Abl, Gen respectively. | masa-sı-na, masa-sı-nda |
+
+These examples illustrate rules only. For each surface enumerate competing
+analyses **before** selecting a subset of bundles. For example, `evi` can be
+Acc without possession or Nom with a 3SG possessor, and `evin` can be Gen or
+a 2SG possessed nominative. Neither intended meaning nor context from the
+source resolves an isolated-word collision. Exclude all conflicting readings.
+This can leave 3PL possessor support empty. Flag the class in the pilot
+audit and discuss scope before freezing the task. A larger sample alone
+cannot resolve systematic syncretism.
+
+Derive `Possession` from the presence of a possessive suffix. It is a
+project label. Set both possessor fields to null only for unpossessed
+forms. Preserve noun number separately even for a plural possessor.
+
+## Offline screening and evidence
+
+From the repository root, save each external registry `location` unchanged
+as `data/raw/tr_gb-ud-test.conllu` and `data/raw/master-dictionary.dict`
+respectively. Run on the pending inventory with a fresh output path.
+
+```sh
+python -m turkish_morphology.data.screening data/examples/nominal.jsonl data/raw/tr_gb-ud-test.conllu data/raw/master-dictionary.dict data/processed/example-screen.jsonl
+```
+
+Replace the example and output paths for #5. The command checks staging
+validation and source hashes before writing. It never overwrites a log.
+For `tr-exact-v1`, count exact NFC Turkish-lowercase matches once per
+integer-ID token across FORM or LEMMA, and once per dictionary entry
+against its first whitespace-delimited field. No substring, accent folding
+or analyzer expansion is performed.
+
+Each JSONL row records `method`, `pair_id`, `root_id`, `example_id` (null for
+root queries), `field` (root or surface), normalized `query`, screening
+`source_id`, `version`, `sha256` and integer `hits`. Keep one query per nonce
+root and one per candidate surface, even for the bare form, in both sources.
+Check for exactly twice the sum of distinct nonce roots and nonce records,
+with every expected key present once. Save input and log hashes, UTC time
+and code revision in the review log. Link them from record `notes`.
+
+Any hit rejects that nonce candidate and requires a new match and rescreen.
+A missing check, invalid input or failed lookup leaves the candidate pending.
+Zero hits mean only that these resources returned no exact match. They
+cannot establish absence from Turkish usage or encoder pretraining.
+
+## Independent review and disagreements
+
+Two Turkish-speaking team members independently reconstruct segments,
+canonical IDs and all five features from the isolated form. Each checks
+plausibility, possible alternative readings, source evidence, pair matching
+and all screen rows. Record one decision per reviewer and example in a
+local versioned JSONL log with `example_id`, `pair_id`, `reviewer_id`,
+`timestamp_utc`, `segments`, `morphemes`, `features`, `evidence_ref`,
+`decision` (accept, reject or unsure) and `reason`. Preserve initial votes
+for agreement measurement.
+
+Keep disagreements pending. Compare analyses in a joint session and append
+the outcome, participants and rationale. Recheck edits independently and
+rescreen changed candidates. Exclude unresolved items with reasons. Only
+two distinct actual reviewers agreeing on the final record may set
+`accepted` and, for a fully checked nonce, `passed`. Record their IDs.
+Automated checks never confer either status. The release validator checks
+metadata, so reviewers must still reconcile the evidence logs before freeze.
