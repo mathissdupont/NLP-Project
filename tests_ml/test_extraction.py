@@ -152,7 +152,7 @@ class CacheTests(unittest.TestCase):
     def test_prepared_pilot_export_consumed_with_paired_exclusions(self):
         records = release_fixture()
         dataset = Path(self.tmp.name) / "release.jsonl"
-        dataset.write_text("".join(json.dumps(row, ensure_ascii=False) + "\n" for row in records))
+        dataset.write_text("".join(json.dumps(row, ensure_ascii=False) + "\n" for row in records), encoding="utf-8")
         sources = Path(self.tmp.name) / "sources.json"
         sources.write_text(json.dumps(SOURCE))
         run = prepare_run(self.config, dataset, sources, Path(self.tmp.name) / "runs")
