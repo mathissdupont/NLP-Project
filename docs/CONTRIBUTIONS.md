@@ -6,6 +6,7 @@ Planned ownership is in [TEAM_PLAN.md](TEAM_PLAN.md). Record completed work here
 | --- | --- | --- | --- | --- |
 | 2026-12-17 | Halil's candidate generator from #29 and Codex assisting Samet | Integrated pilot generation and added independent local forms, comparison and split tooling | [Workflow](PILOT_REVIEW.md), [tests](../tests/test_pilot_release.py) | Human data review pending |
 | 2026-12-17 | Codex assisting Samet's work package | Pilot validation fixes, scoring, baselines, frozen-vector probes, regression tests and draft literature notes | [Tests](../tests/test_probing.py), [protocol](PILOT_PROBING.md), [literature](PROBING_REVIEW.md) | Human review pending |
+| 2026-12-17 | Codex assisting Fatmanur's work package | Frozen all-layer extraction, alignment, pooling, checked caches and pilot export; real BERTurk fixture audit; encoder/tokenization literature and methods draft | [Handoff and validation](FATMANUR_HANDOFF.md), [extractor](../src/turkish_morphology/representations/README.md), [source notes](LITERATURE_REVIEW.md#encoder-and-tokenization-review-15) | Samet's review pending; no data approval or research experiment claimed |
 
 Useful categories include conceptualization, methodology, data curation, software, validation, formal analysis, visualization, writing, and review. Record joint work explicitly. Use actual work rather than assigned tasks when discussing manuscript authorship and order.
 

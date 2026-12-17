@@ -16,3 +16,13 @@ After the first successful extraction/probing pilot, create a separate tested ML
 with the BERTurk CPU/MPS reports. See [Issue #7 validation](../docs/ISSUE_7_VALIDATION.md)
 for results, reproduction commands, platform limits, and remaining gaps. This is
 a version snapshot, not a hash-locked or cross-platform environment.
+
+`extraction-macos-arm64-py312-20261217.txt` records the fresh temporary
+environment used for Issue #8 extraction and integration validation on
+2026-12-17. The older desktop `.venv-ml` contains dataless files and stalled
+during import, so it was not used as passing evidence. This newer snapshot
+includes the optional probe dependencies for integration checks; it does not
+replace the historical Issue #7 environment record. See
+[Fatmanur's handoff](../docs/FATMANUR_HANDOFF.md) for actual CPU checks and
+limits. Like the older record, this pins versions without wheel hashes or
+OS/GPU libraries.

@@ -67,3 +67,21 @@ by a seeded SHA-256 digest before modeling. The team still needs to agree
 the seed, sizes and protocol under #3. See [the review procedure](PILOT_REVIEW.md).
 No observations approved, real splits frozen or main-test results inspected.
 The implementation does not change earlier research results.
+
+## D011 · 2026-12-17 · Full-word alignment and cache export (#8–9)
+
+Codex prepared this implementation for Fatmanur; team review remains pending.
+Question: retain partly tokenized words or fail closed? Tokenize without
+truncation, require full original-character coverage with fast-tokenizer
+offsets, and reject unknown or overlength targets. This avoids silently pooling
+partial words. Keep special tokens/padding out of mean/first/last pooling and
+retain embedding output as layer 0. Context alignment remains out of scope.
+Store all accepted dataset rows in an auditable tensor; export only eligible
+pilot rows through the already agreed handoff, including paired bundle
+exclusions and removal of training nonce audit rows. The alternative of
+inventing a second probe interface was rejected in favor of the existing
+`probing.inputs.load_cache` contract. Files: representations package, optional
+ML tests, literature/source records and paper methods. Only illustrative and
+synthetic software fixtures were examined; no main-test results were inspected
+and no earlier research results were changed. Real pilot delivery still
+depends on #6. Evidence and limits: [FATMANUR_HANDOFF.md](FATMANUR_HANDOFF.md).

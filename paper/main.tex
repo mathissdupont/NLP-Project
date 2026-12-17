@@ -5,6 +5,7 @@
 \usepackage[margin=1in]{geometry}
 \usepackage{booktabs}
 \usepackage{natbib}
+\usepackage{seqsplit}
 \usepackage[hidelinks]{hyperref}
 
 \title{Do Language Models Learn Turkish Morphology\\Compositionally or Lexically?}
@@ -31,6 +32,11 @@ Finnish by \citet{ismayilzada2025morphology}. Probing methodology must account
 for classifier capacity and the limits of decoding-based interpretation
 \citep{hewitt2019control,pimentel2020probing}.
 % Shared: expand and critically compare related work before claiming novelty.
+Fixed-feature BERT experiments motivate comparing encoder layers
+\citep[\S5.3]{devlin2019bert}. Multilingual transfer and vocabulary overlap
+are distinct measurements \citep[\S3]{pires2019multilingual}. Learned subword
+segmentation \citep[\S3]{sennrich2016subword} supplies computational units;
+we do not assume those units coincide with linguistic morphemes.
 
 \section{Dataset and Morphological Validation}
 % Halil: sources, licenses, nonce screening, regularity restrictions, labels,
@@ -38,7 +44,62 @@ for classifier capacity and the limits of decoding-based interpretation
 
 \section{Experimental Protocol}
 \subsection{Models and Representations}
-% Fatmanur: checkpoint/tokenizer commits, pooling, alignment, fragmentation.
+\paragraph{Implementation status.}
+This is a methods draft for Issues \#8 and \#21. The extractor supports the
+isolated-word protocol. The pilot/main dataset releases, full experiment matrix,
+and scientific cross-review remain pending. Fixture extraction verifies software
+behavior and does not establish morphological generalization.
+
+\paragraph{Checkpoints.}
+The configured models are \texttt{dbmdz/bert-base-turkish-cased},
+\texttt{google-bert/bert-base-multilingual-cased}, and
+\texttt{FacebookAI/xlm-roberta-base}. For each checkpoint the tokenizer and
+model use the same pinned commit. The respective revisions in
+\texttt{configs/pilot.toml} are
+\texttt{\seqsplit{b6e1de16c983e0f2c70664591ea3f22810072608}},
+\texttt{\seqsplit{3f076fdb1ab68d5b2880cb87a0886f315b8146f8}}, and
+\texttt{\seqsplit{e73636d4f797dec63c3081bb6ed5c7b0bb3f2089}}.
+Only BERTurk is enabled in the pilot configuration. BERTurk provenance is
+maintainer documentation \citep{dbmdzberturk}; multilingual modeling evidence
+comes from separate studies \citep{pires2019multilingual,conneau2020xlmr}.
+
+\paragraph{Alignment and frozen extraction.}
+We tokenize each surface form without truncation using a fast tokenizer and
+original-character offsets. The whole isolated word is the target. Special
+tokens and padding never enter pooling. Unknown target tokens, incomplete
+character coverage and sequences exceeding the configured 64-token limit
+(including special tokens) are excluded with an ID and reason. The encoder
+runs in evaluation mode with parameter gradients disabled inside inference
+mode. Layer 0 is the embedding module output, which can include positional
+and segment contributions; layers 1 through $L$ are Transformer block outputs.
+For target token positions $T_i$ at layer $\ell$, the default representation is
+\(z_i^{(\ell)}=|T_i|^{-1}\sum_{t\in T_i}h_{it}^{(\ell)}\).
+First- and last-subword pooling use separate configurations and cache
+identities. The default batch size is 16; stored vectors are float32.
+
+\paragraph{Cache and tokenization audit.}
+Vectors have axes example, layer, hidden dimension and preserve accepted input
+ID order. Each cache snapshots and hashes dataset, source registry and config;
+records model/tokenizer revisions, software, implementation hash, hardware,
+timing and process memory; and hashes vectors and alignment metadata.
+Consumers must verify identity, bytes and ID order before reuse. Excluded
+IDs remain visible, and cross-model comparisons require the intersection of
+eligible IDs. We will report fragmentation and exclusion counts by root type
+and partition after the frozen datasets are available. No such research counts
+or three-model compute measurements are available yet.
+For the prepared pilot, the exporter uses the existing probe handoff order,
+omits training nonce audit rows and removes both eligible pair members of a
+feature bundle if either fails alignment. The per-layer index authenticates
+the prepared handoff along with the other inputs; the probing consumer
+independently reconstructs this exclusion mask.
+
+\paragraph{Interpretation.}
+Pretraining corpora, vocabulary, language sampling, capacity and training
+budget vary across checkpoints. Performance differences cannot isolate
+multilinguality or tokenization as causal factors. The planned layer-0,
+random-encoder and surface-feature controls are not yet completed experiments.
+Samet's review of the vector/cache interface and final run-linked compute
+and exclusion tables remain required before finalizing this section.
 \subsection{Probes and Generalization Conditions}
 % Samet: frozen encoders, real-only training, root and composition holdouts.
 \subsection{Baselines and Evaluation}
