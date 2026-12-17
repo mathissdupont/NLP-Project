@@ -262,6 +262,10 @@ class PilotHandoffTests(unittest.TestCase):
         row = dict(**identity, example_id="test-nonce", pair_id="pair-test", root_type="nonce",
                    condition="root_generalization", split="test", gold="Sing", prediction="Sing")
         check_prediction_group(handoff, records, [row], group="test_nonce", **identity)
+        for model, layer in (("majority", 0), ("char_ngram", 1), ("berturk", None)):
+            plan = dict(identity, model=model, layer=layer)
+            with self.assertRaisesRegex(ValueError, "layer"):
+                check_prediction_group(handoff, records, [{**row, **plan}], group="test_nonce", **plan)
         del row["layer"]
         with self.assertRaisesRegex(ValueError, "layer"):
             check_prediction_group(handoff, records, [row], group="test_nonce", **identity)
@@ -277,6 +281,15 @@ class PilotHandoffTests(unittest.TestCase):
 
 
 class ConfigurationAndRunTests(unittest.TestCase):
+    def test_missing_or_misspelled_stage_cannot_skip_pilot_checks(self):
+        config = (REPO / "configs/pilot.toml").read_text(encoding="utf-8")
+        with TemporaryDirectory() as directory:
+            path = Path(directory) / "config.toml"
+            for replacement in ("", 'stage = "piolt"'):
+                path.write_text(config.replace('stage = "pilot"', replacement), encoding="utf-8")
+                with self.assertRaisesRegex(ValueError, "stage"):
+                    load_config(path)
+
     def test_pilot_config_has_pinned_revisions_for_all_models(self):
         config = load_config(REPO / "configs/pilot.toml")
         for model in config["models"]:

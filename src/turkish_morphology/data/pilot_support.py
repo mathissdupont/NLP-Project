@@ -19,6 +19,8 @@ def count_partitions(records: list[dict], dev: int, test: int) -> dict:
         raise ValueError("\n".join(report.errors))
     if any(row["split"] != "unassigned" for row in records):
         raise ValueError("Expected an unassigned pilot inventory")
+    if any("rejected" in (r["validation_status"], r["screening_status"]) for r in records):
+        raise ValueError("Remove rejected forms and their paired bundles before counting")
     if dev < 1 or test < 1 or dev + test >= report.pairs:
         raise ValueError("Each of train, dev and test needs at least one pair")
     total = comb(report.pairs, dev) * comb(report.pairs - dev, test)

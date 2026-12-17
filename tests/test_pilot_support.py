@@ -37,6 +37,13 @@ def examples():
 
 
 class PilotSupportTests(unittest.TestCase):
+    def test_rejected_rows_never_contribute_support(self):
+        for field in ("validation_status", "screening_status"):
+            records = examples()
+            next(r for r in records if r["root_type"] == "nonce")[field] = "rejected"
+            with self.assertRaisesRegex(ValueError, "rejected"):
+                count_partitions(records, 1, 1)
+
     def test_two_missing_labels_in_one_family_do_not_double_count_failures(self):
         records = examples()
         before = deepcopy(records)

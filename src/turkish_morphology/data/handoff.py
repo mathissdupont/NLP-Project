@@ -7,6 +7,8 @@ import math
 
 from .validation import probe_training_records
 
+BASELINES = ("majority", "char_ngram")
+
 
 def label_inventory() -> dict[str, list[str]]:
     """Follow schema order even when a class is absent from the current split."""
@@ -129,6 +131,8 @@ def check_prediction_group(
         raise ValueError("Expected a nonnegative integer seed")
     if layer is not None and (type(layer) is not int or layer < 0):
         raise ValueError("Expected a nonnegative layer index or null for a baseline")
+    if (model in BASELINES) != (layer is None):
+        raise ValueError("Use a null layer only for majority and char_ngram baselines")
     if feature not in handoff["tasks"]:
         raise ValueError(f"Unknown target {feature}")
     task = handoff["tasks"][feature]

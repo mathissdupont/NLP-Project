@@ -25,6 +25,10 @@ def main(argv: list[str] | None = None) -> int:
     run_parser.add_argument("--dataset", type=Path, required=True)
     run_parser.add_argument("--sources", type=Path, default=Path("data/source_registry.json"))
     run_parser.add_argument("--output", type=Path, default=Path("results/runs"))
+    probe_parser = commands.add_parser("probe", help="Score baselines and optionally frozen pilot layers")
+    probe_parser.add_argument("run", type=Path, help="Prepared pilot directory")
+    probe_parser.add_argument("--cache", type=Path, help="BERTurk cache index JSON")
+    probe_parser.add_argument("--output", type=Path, required=True, help="New evaluation directory")
     args = parser.parse_args(argv)
     try:
         if args.command == "check-config":
@@ -41,6 +45,14 @@ def main(argv: list[str] | None = None) -> int:
             report = validate_records(load_jsonl(args.dataset), release=args.release, sources=sources)
             print(json.dumps({"valid": report.valid, "release": args.release, **asdict(report)}, ensure_ascii=False, indent=2))
             return 0 if report.valid else 1
+        if args.command == "probe":
+            try:
+                from .probing.runner import evaluate
+            except ImportError as exc:
+                raise ValueError(f"Install the probe extra with pip install -e '.[probe]' ({exc})") from exc
+            evaluate(args.run, args.output, args.cache)
+            print(f"Pilot evaluation written to {args.output}")
+            return 0
         run_dir = prepare_run(args.config, args.dataset, args.sources, args.output)
         print(f"Prepared inputs at {run_dir}; no training or evaluation performed.")
         return 0

@@ -5,8 +5,9 @@ These are verified bibliographic starting points. Team reading and critical comp
 | Work | Why it matters | Initial lead | Reading status | Question to resolve |
 | --- | --- | --- | --- | --- |
 | [Ismayilzada et al., 2025](https://aclanthology.org/2025.naacl-long.59/) | Morphological compositional generalization, including Turkish and novel roots | All three | To read | Which data-generation decisions can be reused, and how does encoder probing differ from their evaluation? |
-| [Hewitt and Liang, 2019](https://aclanthology.org/D19-1275/) | Control tasks and probe memorization | Samet | To read | How should the word-type-overlap control be separated from root-disjoint evaluation? |
-| [Pimentel et al., 2020](https://aclanthology.org/2020.acl-main.420/) | Information-theoretic interpretation of linguistic probing | Samet | To read | What claim does a linear probe support, and which information can it miss? |
+| [Hewitt and Liang, 2019](https://aclanthology.org/D19-1275/) | Control tasks and probe memorization | Samet | [Draft](PROBING_REVIEW.md) | How should the word-type-overlap control be separated from root-disjoint evaluation? |
+| [Pimentel et al., 2020](https://aclanthology.org/2020.acl-main.420/) | Information-theoretic interpretation of linguistic probing | Samet | [Draft](PROBING_REVIEW.md) | What claim does a linear probe support, and which information can it miss? |
+| [Voita and Titov, 2020](https://aclanthology.org/2020.emnlp-main.14/) | Description length and sample efficiency | Samet | [Draft](PROBING_REVIEW.md) | Can similar accuracies conceal different learning costs? |
 | [BERTurk documentation](https://huggingface.co/dbmdz/bert-base-turkish-cased) | Turkish checkpoint and pretraining provenance | Fatmanur | To read | Which exact model/tokenizer revisions and data assumptions will we record? |
 | [mBERT documentation](https://huggingface.co/google-bert/bert-base-multilingual-cased) | Multilingual BERT checkpoint | Fatmanur | To read | How do vocabulary and segmentation differ from BERTurk? |
 | [XLM-R documentation](https://huggingface.co/FacebookAI/xlm-roberta-base) | Multilingual XLM-R checkpoint | Fatmanur | To read | How do tokenizer behavior and pretraining differences affect interpretation? |

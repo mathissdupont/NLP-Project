@@ -108,6 +108,10 @@ not establish main-test isolation.
 
 ## Metrics and uncertainty
 
+The [pilot implementation](PILOT_PROBING.md) locks hyperparameters on real development forms. The two baselines use model IDs `majority` and `char_ngram` with null layers. Keep macro-F1 undefined when any gold class is absent. Save absolute scores, counts and the signed difference between paired real and nonce scores for every seed and layer.
+
+The [probe-control review](PROBING_REVIEW.md) motivates a separate repeated-type diagnostic. Its split, random-label mapping and output paths must remain separate from the unseen-family transfer experiment. For uncertainty, resample entire matched families together with all their forms. Recompute both macro-F1 scores and their difference on each draw. Report the number of draws missing a class and the handling rule before interpreting any interval.
+
 Macro-F1 is primary; accuracy, per-class F1, confusion matrices, and support counts are secondary. Fix each task's label inventory before evaluation. Do not let absent predictions change which labels enter macro-F1. Flag unsupported labels rather than averaging them away.
 
 The initial target is five seeded runs and 2,000 paired root-pair bootstrap replicates at 95% confidence. Treat seed variation and bootstrap uncertainty separately: report per-seed estimates and an explicitly defined aggregation. Resample the same paired root units for both sides of a transfer comparison. Do not pool inflected forms as independent observations or describe layer-wide exploratory patterns as a single confirmatory significance test.

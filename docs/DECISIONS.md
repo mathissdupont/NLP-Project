@@ -42,3 +42,16 @@ Affected files include DATA_SPEC.md, RESEARCH_PROTOCOL.md, data/handoff.py
 and experiments.py. No main-test results inspected and no existing results
 changed. Pending team review of data, cache layout, development policy and
 prediction fields. No human sign-off is recorded here.
+
+## D009 · 2026-12-17 · Pilot scoring and regularization (#10–12, #16)
+
+Codex prepared this implementation for Samet's work package. Team review is pending.
+Using only observed classes would change the macro-F1 denominator across
+populations. Keep the inventory fixed, flag missing gold support and return
+null for the aggregate. Require complete training and real-development
+coverage for model search. Use the smallest C on ties to prefer stronger
+regularization. Apply alignment losses to both baselines and probes.
+See [pilot commands](PILOT_PROBING.md) and [evidence](PROBING_REVIEW.md).
+Affected files include configs/pilot.toml, the evaluation and probing
+packages and RESEARCH_PROTOCOL.md. No main-test outputs were opened.
+Only synthetic classifier tests were performed. No prior results changed.

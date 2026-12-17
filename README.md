@@ -10,7 +10,7 @@
 
 This project investigates whether morphological information in pretrained Transformer encoders transfers from real Turkish words to novel, linguistically plausible word forms. We compare representations of real and artificial (*nonce*) roots, probe individual model layers, and test generalization under controlled data splits.
 
-The project begins as an undergraduate NLP course project, with the goal of developing a reproducible empirical study and an English-language research paper. The repository contains research plans, an installable Python foundation, data-integrity checks, configuration/run-record utilities, and a manuscript skeleton. Research datasets, encoder extraction, probe fitting, and empirical results are not yet available. All scientific experiments below are proposed.
+The project begins as an undergraduate NLP course project, with the goal of developing a reproducible empirical study and an English-language research paper. The repository includes the research plan, input validation, [pilot baselines and linear probes](docs/PILOT_PROBING.md), scoring tools and a manuscript skeleton. A reviewed dataset, encoder extraction and empirical results are pending.
 
 **Navigate:** [Motivation](#motivation) · [Research questions](#research-questions) · [Experimental design](#experimental-design) · [Evaluation](#evaluation-and-interpretation) · [Roadmap](#roadmap) · [References](#references) · [Team](#team)
 
@@ -206,7 +206,7 @@ The main analysis will include:
 
 ## Reproducibility and repository plan
 
-The foundation is organized as follows. Subpackages for extraction, fitting, and statistical evaluation contain handoff notes; their scientific implementations remain to be written.
+The pilot consumes pooled representations from a separate extraction step. Statistical inference for the main study remains planned.
 
 ```text
 NLP-Project/

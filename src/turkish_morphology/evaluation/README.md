@@ -1,5 +1,5 @@
 # Evaluation handoff
 
-Lead: Samet; reviewers: Halil for morphology and Fatmanur for tokenization. Implement per-feature macro-F1/accuracy, fixed-label confusion matrices, transfer gaps, paired root-pair bootstrap, and layer/fragmentation analyses.
+Samet leads evaluation with Halil reviewing morphology and Fatmanur reviewing tokenization. [Pilot scoring](../../../docs/PILOT_PROBING.md) uses fixed-label confusion matrices, per-feature macro-F1, accuracy and paired test gaps.
 
-Keep seed variability distinct from resampling uncertainty. Save example-level predictions and metric support, and trace each figure/table to input run IDs. Statistical evaluation is not implemented yet.
+Pair-level bootstrap and fragmentation analyses are planned for #19. Keep seed variability separate from resampling uncertainty and trace figures to run IDs.
