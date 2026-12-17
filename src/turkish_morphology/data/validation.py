@@ -40,6 +40,11 @@ def load_jsonl(path: Path) -> list[dict]:
     return records
 
 
+def turkish_lower(word: str) -> str:
+    word = unicodedata.normalize("NFC", word)
+    return word.translate(str.maketrans({"I": "ı", "İ": "i"})).lower()
+
+
 def validate_records(
     records: list[dict], *, release: bool = False, sources: dict | None = None
 ) -> ValidationReport:
@@ -96,7 +101,7 @@ def validate_records(
             value = record[field_name]
             if unicodedata.normalize("NFC", value) != value:
                 error(f"{field_name} must use Unicode NFC")
-            lowered = value.translate(str.maketrans({"I": "ı", "İ": "i"})).lower()
+            lowered = turkish_lower(value)
             if lowered != value or not value.isalpha():
                 error(f"{field_name} must be a lowercase alphabetic word")
         if any(unicodedata.normalize("NFC", part) != part for part in record["segments"]):
@@ -164,6 +169,10 @@ def validate_records(
             source = source_index.get(record["source_id"], {})
             if source.get("approved_for_research") is not True:
                 error("source is not approved for research")
+            if "record_root_types" in source:
+                allowed = source["record_root_types"]
+                if not isinstance(allowed, list) or record["root_type"] not in allowed:
+                    error("source does not permit this record root type")
             for source_field in ("title", "location", "version", "license", "redistribution", "role"):
                 if not isinstance(source.get(source_field), str) or not source[source_field].strip():
                     error(f"approved source is missing {source_field}")
