@@ -1,8 +1,9 @@
 # Nominal pilot candidates for issue 5
 
 **Pending review.** This is an integration sample. The source decisions in
-[#4](https://github.com/mathissdupont/NLP-Project/issues/4) and independent
-linguistic reviews remain open. No observations have been accepted or split.
+[#4](https://github.com/mathissdupont/NLP-Project/issues/4) have merged.
+Independent linguistic reviews are pending. No observations have been accepted or split.
+Use the [offline forms and release procedure](PILOT_REVIEW.md).
 
 ## Reproduce locally
 

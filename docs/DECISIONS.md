@@ -56,3 +56,14 @@ See [pilot commands](PILOT_PROBING.md) and [evidence](PROBING_REVIEW.md).
 Affected files include configs/pilot.toml, the evaluation and probing
 packages and RESEARCH_PROTOCOL.md. No main-test outputs were opened.
 Only synthetic classifier tests were performed. No prior results changed.
+
+## D010 · 2026-12-17 · Candidate review and allocation tools (#32)
+
+Codex prepared these tools for Samet, building on Halil's candidate generator.
+The marginal support count in #30 can admit an unseen combination after
+human exclusions. For the proposed root-generalization pilot, require
+all evaluated bundles in real training as well. Rank eligible allocations
+by a seeded SHA-256 digest before modeling. The team still needs to agree
+the seed, sizes and protocol under #3. See [the review procedure](PILOT_REVIEW.md).
+No observations approved, real splits frozen or main-test results inspected.
+The implementation does not change earlier research results.

@@ -12,8 +12,7 @@ from .handoff import check_matched_bundles, label_inventory
 from .validation import load_jsonl, validate_records
 
 
-def count_partitions(records: list[dict], dev: int, test: int) -> dict:
-    """Require every target value on all three sides. Count families, not tokens."""
+def _inventory(records, dev, test):
     report = validate_records(records)
     if not report.valid:
         raise ValueError("\n".join(report.errors))
@@ -38,23 +37,34 @@ def count_partitions(records: list[dict], dev: int, test: int) -> dict:
         if row["root_type"] == "real":
             by_pair[row["pair_id"]].update((t, v) for t, v in row["features"].items()
                                            if v is not None)
+    return by_pair, required, total
+
+
+def _partitions(by_pair, required, dev, test):
     pairs = sorted(by_pair)
+    for dev_ids in combinations(pairs, dev):
+        rest = sorted(set(pairs).difference(dev_ids))
+        for test_ids in combinations(rest, test):
+            parts = {"train": sorted(set(rest).difference(test_ids)),
+                     "dev": list(dev_ids), "test": list(test_ids)}
+            missing = {part: required.difference(*(by_pair[p] for p in ids))
+                       for part, ids in parts.items()}
+            yield parts, missing
+
+
+def count_partitions(records: list[dict], dev: int, test: int) -> dict:
+    """Require every target value on all three sides. Count families, not tokens."""
+    by_pair, required, total = _inventory(records, dev, test)
+    labels = label_inventory()
     missing = {part: Counter() for part in ("train", "dev", "test")}
     complete = 0
-    for dev_ids in combinations(pairs, dev):
-        rest = set(pairs).difference(dev_ids)
-        for test_ids in combinations(sorted(rest), test):
-            train_ids = rest.difference(test_ids)
-            valid = True
-            for part, ids in (("train", train_ids), ("dev", dev_ids), ("test", test_ids)):
-                unsupported = required.difference(*(by_pair[p] for p in ids))
-                if unsupported:
-                    valid = False
-                    missing[part].update(unsupported)
-            complete += int(valid)
+    for parts, unsupported in _partitions(by_pair, required, dev, test):
+        for part in parts:
+            missing[part].update(unsupported[part])
+        complete += int(not any(unsupported.values()))
     return {
         "scope": "pilot feasibility only, no assignment or release",
-        "pair_counts": {"train": len(pairs) - dev - test, "dev": dev, "test": test},
+        "pair_counts": {"train": len(by_pair) - dev - test, "dev": dev, "test": test},
         "allocations": total, "complete": complete, "incomplete": total - complete,
         "support": [
             {"target": t, "label": v, "families": sum((t, v) in s for s in by_pair.values()),
@@ -62,6 +72,20 @@ def count_partitions(records: list[dict], dev: int, test: int) -> dict:
             for t in labels for v in labels[t]
         ],
     }
+
+
+def eligible_partitions(records, dev, test):
+    """Keep label coverage and require all evaluated bundles to occur in training."""
+    by_pair, required, _ = _inventory(records, dev, test)
+    bundles = defaultdict(set)
+    for row in records:
+        if row["root_type"] == "real":
+            bundles[row["pair_id"]].add(tuple(sorted(row["features"].items())))
+    all_bundles = set().union(*bundles.values())
+    for parts, missing in _partitions(by_pair, required, dev, test):
+        if not any(missing.values()) and not all_bundles.difference(
+                *(bundles[p] for p in parts["train"])):
+            yield parts
 
 
 if __name__ == "__main__":
