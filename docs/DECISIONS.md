@@ -13,3 +13,46 @@ Dates use the team's Europe/Istanbul calendar. This log records local planning, 
 | D007 | 2026-12-14 | #4 pilot source and screening proposal by Codex for Halil | Use pinned UD Turkish GB plus Zemberek headwords over dictionary-only lookup to catch attested inflections. Pair on phonological class and exclude unresolved isolated-form collisions. | Pending team review. See DATA_SPEC.md, data/source_registry.json and data/screening.py in the package. No main-test outputs inspected for this change. No prior results affected. |
 
 For a new entry include: question; considered options; decision; contributors; date; affected files; whether main-test results had already been inspected; and impact on earlier results. Mark superseded decisions rather than silently rewriting history.
+
+## D008 · 2026-12-14 · Pilot data handoff proposal (#3)
+
+Codex prepared this proposal for Halil's data review. The current release
+check can admit a pair with different feature bundles. Require matching
+bundles and derive ordered cache and per-target ID lists from the validated
+snapshot. A separate list per consumer could silently change populations.
+The suggested development policy selects on real examples only to preserve
+a transfer diagnostic on nonce examples. The alternative of tuning on both
+populations would change that interpretation.
+
+For paired comparisons, apply the union of alignment exclusions to the
+same feature bundles on both sides. Keeping unequal subsets could change
+the measured gap. This may reduce already sparse class support. Preserve
+the original handoff and recount support after filtering.
+
+| Review area | Proposed check before closing #3 | State |
+| --- | --- | --- |
+| Halil · data | Inspect ambiguous forms and paired exclusions. Confirm the noun/possessor distinction and training mask. | Pending |
+| Fatmanur · representations | Confirm the pooled float32 layer layout, offsets, ordering and exclusion log. | Pending |
+| Samet · evaluation | Confirm fixed labels, real-dev selection, baseline layer convention and unsupported classes. | Pending |
+| Team · isolation | Confirm the versioned family overlap audit and change log before main evaluation. | Pending |
+
+Record actual review links, dates and agreed revisions here when available.
+The offline checks run with `python -m unittest discover -s tests -p test_research_integrity.py -v`.
+
+Affected files include DATA_SPEC.md, RESEARCH_PROTOCOL.md, data/handoff.py
+and experiments.py. No main-test results inspected and no existing results
+changed. Pending team review of data, cache layout, development policy and
+prediction fields. No human sign-off is recorded here.
+
+## D009 · 2026-12-17 · Pilot scoring and regularization (#10–12, #16)
+
+Codex prepared this implementation for Samet's work package. Team review is pending.
+Using only observed classes would change the macro-F1 denominator across
+populations. Keep the inventory fixed, flag missing gold support and return
+null for the aggregate. Require complete training and real-development
+coverage for model search. Use the smallest C on ties to prefer stronger
+regularization. Apply alignment losses to both baselines and probes.
+See [pilot commands](PILOT_PROBING.md) and [evidence](PROBING_REVIEW.md).
+Affected files include configs/pilot.toml, the evaluation and probing
+packages and RESEARCH_PROTOCOL.md. No main-test outputs were opened.
+Only synthetic classifier tests were performed. No prior results changed.

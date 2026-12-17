@@ -1,6 +1,6 @@
 """Read the initial experiment contract without importing any ML libraries."""
 
-from math import isclose
+from math import isclose, isfinite
 from pathlib import Path
 import re
 import tomllib
@@ -14,6 +14,8 @@ def load_config(path: Path) -> dict:
         config = tomllib.load(stream)
     try:
         experiment, data = config["experiment"], config["data"]
+        if experiment.get("stage") not in ("pilot", "main"):
+            raise ValueError("Experiment stage must be pilot or main.")
         if not isinstance(experiment["name"], str) or not experiment["name"].strip():
             raise ValueError("Experiment name must be nonblank.")
         seeds = experiment["seeds"]
@@ -39,6 +41,20 @@ def load_config(path: Path) -> dict:
             raise ValueError("Split fractions must sum to 1.")
         if config["probe"]["selection_split"] != "dev":
             raise ValueError("Probe model selection must use the dev partition.")
+        probe = config["probe"]
+        if probe["kind"] != "logistic_regression":
+            raise ValueError("Expected a logistic_regression probe.")
+        grid = probe["regularization_c"]
+        if (not isinstance(grid, list) or not grid
+                or any(type(c) not in (int, float) or not isfinite(c) or c <= 0 for c in grid)
+                or len(set(grid)) != len(grid)):
+            raise ValueError("Expected distinct finite positive regularization values.")
+        if type(probe["max_iter"]) is not int or probe["max_iter"] < 1:
+            raise ValueError("Invalid iteration limit")
+        bounds = probe.get("char_ngram_range", [1, 4])
+        if (not isinstance(bounds, list) or len(bounds) != 2
+                or any(type(v) is not int for v in bounds) or not 1 <= bounds[0] <= bounds[1]):
+            raise ValueError("Invalid character n-gram range")
         if config["representation"]["pooling"] not in {"mean", "first", "last"}:
             raise ValueError("Unknown pooling mode.")
         if config["evaluation"]["bootstrap_unit"] != "pair_id":

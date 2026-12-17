@@ -1,5 +1,5 @@
 # Probing handoff
 
-Lead: Samet; reviewer: Halil. Implement linear classifiers and majority/character baselines here. Use `data.validation.probe_training_records` after release validation for real-only training selection.
+Samet leads this package with review by Halil. See the [CLI and cache contract](../../../docs/PILOT_PROBING.md).
 
-Tune on development data only; fix task labels and record support. Train possessor probes on possessed forms only. Join cached vectors by verified example IDs rather than assuming row order. Probe fitting is not implemented yet.
+`inputs.py` checks snapshots, ordered IDs and layer buffers. `models.py` fits train-only pipelines. `runner.py` locks real-development selections before scoring both sides of each pair.

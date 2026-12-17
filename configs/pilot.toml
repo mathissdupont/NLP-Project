@@ -26,6 +26,7 @@ reject_truncated_words = true
 
 [probe]
 kind = "logistic_regression"
+char_ngram_range = [1, 4]
 regularization_c = [0.01, 0.1, 1.0, 10.0, 100.0]
 max_iter = 2000
 selection_split = "dev"
