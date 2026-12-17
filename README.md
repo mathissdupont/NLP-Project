@@ -10,7 +10,7 @@
 
 This project investigates whether morphological information in pretrained Transformer encoders transfers from real Turkish words to novel, linguistically plausible word forms. We compare representations of real and artificial (*nonce*) roots, probe individual model layers, and test generalization under controlled data splits.
 
-The project begins as an undergraduate NLP course project, with the goal of developing a reproducible empirical study and an English-language research paper. The repository includes the research plan, input validation, [pilot baselines and linear probes](docs/PILOT_PROBING.md), scoring tools and a manuscript skeleton. A reviewed dataset, encoder extraction and empirical results are pending.
+The project begins as an undergraduate NLP course project, with the goal of developing a reproducible empirical study and an English-language research paper. The repository includes the research plan, input validation, [pilot baselines and linear probes](docs/PILOT_PROBING.md), scoring tools, an [opt-in frozen encoder extractor](src/turkish_morphology/representations/README.md) and a methods draft. A reviewed dataset and empirical results remain pending.
 
 **Navigate:** [Motivation](#motivation) · [Research questions](#research-questions) · [Experimental design](#experimental-design) · [Evaluation](#evaluation-and-interpretation) · [Roadmap](#roadmap) · [References](#references) · [Team](#team)
 
@@ -206,7 +206,7 @@ The main analysis will include:
 
 ## Reproducibility and repository plan
 
-The pilot consumes pooled representations from a separate extraction step. Statistical inference for the main study remains planned.
+The pilot consumes pooled representations from the isolated-word extractor. Statistical inference for the main study remains planned.
 
 ```text
 NLP-Project/
@@ -227,7 +227,7 @@ NLP-Project/
 │   ├── experiments.py  # Input snapshots and prepared-run manifests
 │   ├── resources/      # Versioned nominal JSON Schema
 │   ├── data/           # Integrity checks and real-only training selector
-│   ├── representations/ # Extraction work package
+│   ├── representations/ # Frozen all-layer extraction, alignment and cache validation
 │   ├── probing/        # Classifier/baseline work package
 │   └── evaluation/     # Metrics/statistics work package
 ├── tests/              # Leakage and reproducibility regression checks

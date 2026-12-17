@@ -159,3 +159,90 @@ encoders. These papers already motivate nonce substitution, lexical
 separation and feature holdouts. They leave layer-wise accessibility (RQ2)
 and the same-item BERTurk, mBERT and XLM-R comparison (RQ5) open for this
 protocol. A claim of priority would require a broader encoder review.
+
+## Encoder and tokenization review (#15)
+
+Source check: 2026-12-17. Inspected primary ACL PDFs and their Anthology BibTeX,
+plus checkpoint model cards. Discovery terms/topics: BERT fixed layer features;
+multilingual BERT vocabulary overlap; XLM-R vocabulary and language capacity;
+subword segmentation and morphology. This targeted review is not an exhaustive
+novelty search. Samet's scientific cross-review remains pending.
+
+| Work | Exact claim locator (printed pages) | Evidence type | Project implication |
+| --- | --- | --- | --- |
+| [Devlin et al. (2019), BERT](https://aclanthology.org/N19-1423/) | §3, pp. 4173–4174; §5.3 and Table 7, p. 4179 | Model and representation experiments | Compare layers rather than assume the last is best. |
+| [Pires et al. (2019), How Multilingual is Multilingual BERT?](https://aclanthology.org/P19-1493/) | §2, pp. 4996–4997; §3.1–3.2, pp. 4997–4998 | Cross-lingual transfer and vocabulary controls | Lexical overlap and transfer are separate measurements. |
+| [Conneau et al. (2020), XLM-R](https://aclanthology.org/2020.acl-main.747/) | §3, pp. 8441–8442; §5.1, pp. 8443–8444 | Pretraining specification and capacity ablations | Vocabulary, corpus and capacity confound checkpoint comparisons. |
+| [Sennrich et al. (2016), Subword Units](https://aclanthology.org/P16-1162/) | §3–3.2, pp. 1716–1718 | Segmentation method and translation experiments | Learned pieces must not be labeled as morphemes. |
+
+### Devlin et al. (2019)
+
+The paper specifies bidirectional Transformer pretraining with WordPiece (§3).
+Its fixed-feature NER comparison varies which hidden layers feed a classifier
+(§5.3, Table 7). That evidence motivates retaining every layer, including the
+embedding output, for RQ2. It does not establish which layer or pooling rule is
+best for Turkish nominal features: the task, language, contextual input and
+classifier differ. We therefore keep mean pooling as the protocol default
+and select any headline layer using development data. Dataset redistribution
+terms must be checked at the original benchmark sources before reuse; no paper
+data are imported here.
+
+### Pires et al. (2019)
+
+The study fine-tunes mBERT for cross-lingual NER/POS transfer (§2); §3.1–3.2
+examines lexical overlap and transfer across scripts. Transfer is not explained
+solely by shared vocabulary in their experiments. This motivates measuring
+tokenization separately for RQ4–RQ5. It does not demonstrate Turkish nonce
+inflection generalization, nor equivalence between cross-language transfer and
+our within-language real-to-nonce condition. Their shared WordPiece vocabulary
+and Wikipedia pretraining description are relevant provenance, not a matched
+control for BERTurk. We reuse no benchmark data; original corpus terms would
+need a separate source-registry entry.
+
+### Conneau et al. (2020)
+
+XLM-R uses multilingual masked-language modeling and filtered CommonCrawl;
+§3 specifies SentencePiece with a unigram model and a 250K vocabulary. §5.1
+studies language coverage versus model capacity. These are reasons to report
+corpus, segmentation and capacity jointly in RQ5. The paper's transfer
+benchmarks do not measure our Turkish real/nonce targets. Comparing released
+checkpoints cannot isolate a causal effect of multilinguality because these
+factors change together. We use the base checkpoint and fixed commits, rather
+than treating all published XLM-R scores as base-model evidence. No CommonCrawl
+data are redistributed by this work.
+
+### Sennrich et al. (2016)
+
+The paper compares subword segmentation for English–German/Russian translation;
+§3 discusses segmentation and §3.2 adapts frequency-based BPE merges. This
+supports recording subword pieces separately from linguistic segmentation for
+RQ4. Its translation evidence does not show that pieces recover Turkish
+morphemes. BPE is background here: XLM-R's cited setup uses SentencePiece
+unigram, and BERT uses WordPiece; these algorithms must not be conflated.
+We will retain original-character offsets, piece counts and exclusions for
+each checkpoint and examine common eligible examples. We import no WMT data
+or their licenses into the project.
+
+### Checkpoint documentation versus research evidence
+
+The [BERTurk card, “Stats”](https://huggingface.co/dbmdz/bert-base-turkish-cased#stats)
+describes Turkish OSCAR, Wikipedia, OPUS and an additional supplied corpus.
+This is maintainer documentation of provenance, not a controlled comparison
+showing a monolingual advantage. The [mBERT card](https://huggingface.co/google-bert/bert-base-multilingual-cased)
+and [XLM-R card](https://huggingface.co/FacebookAI/xlm-roberta-base) identify the
+released artifacts; the papers above provide separate experimental evidence.
+Exact project model/tokenizer commits are in `configs/pilot.toml`, with prior
+verification recorded in `docs/ISSUE_7_VALIDATION.md`. Current card reading does
+not re-verify those historical weight bytes or imply three-model inference.
+
+### Consequences for the comparison
+
+Checkpoint rankings jointly reflect pretraining text, language sampling,
+vocabulary, segmentation, architecture, parameter allocation and training
+budget. Equal hidden size does not equalize total parameters. Pairwise model
+scores therefore describe these checkpoints under our protocol; they cannot
+attribute an effect to language count, tokenizer choice or morphological
+composition alone. Orthographic matching also cannot guarantee equal
+fragmentation. Planned surface baselines, layer 0, random encoders and common
+eligible-ID comparisons narrow interpretation; none has produced research
+scores yet. Tokenizer offsets establish text alignment, not morpheme alignment.
