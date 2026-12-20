@@ -5,136 +5,561 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'">
 <title>Pilot inceleme · __SLOT__</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#f3f5ef;color:#183831;font:16px/1.45 system-ui,sans-serif}
-main{margin:24px auto;width:min(94%,830px)}header,nav,.line{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
-header{border-bottom:1px solid #c8d5ca;padding-bottom:14px}strong{font-size:18px}small,p{font-size:14px;color:#48635a}
-article{margin:14px 0;padding:24px;background:white;border:1px solid #d9e1d9;border-radius:16px}
-h1{font:600 clamp(32px,6vw,48px) Georgia,serif;margin:14px 0;overflow-wrap:anywhere}
-input,button,select,.button{font:inherit;color:inherit;background:white;border:1px solid #adc2b8;border-radius:8px;padding:10px 12px;min-width:0}
-input,select{width:100%}button,.button{cursor:pointer;font-weight:600}button:hover,.button:hover{border-color:#107558}
-#save{background:#146551;color:white;border-color:#146551}label{font-size:14px;font-weight:600;display:block}label input,label select{margin-top:5px;font-weight:400}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:14px 0}
-progress{width:100%;accent-color:#146551;height:8px}#reviewer{width:160px}#position{width:80px;padding:6px}
-#flash{color:#933710;min-height:22px;font-weight:600;margin:6px 0}#checked{width:auto;accent-color:#146551}
-#tags{background:#edf5ed;padding:10px 12px;border-radius:6px}details{font-size:14px}summary{cursor:pointer}
-@media(max-width:550px){article{padding:16px}main{margin:12px auto}button,.button{font-size:14px}}
+*{box-sizing:border-box}
+body{margin:0;background:#f2f5ef;color:#183831;font:15px/1.4 system-ui,sans-serif}
+main{margin:16px auto 30px;width:min(94%,850px)}
+header,nav,.line{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+header{padding:0 2px 10px}strong{font-size:18px}
+small,p,summary{font-size:13px;color:#45645b}p{margin:6px 0}
+article,dialog{padding:18px 22px;background:white;border:1px solid #d5dfd6;border-radius:16px;color:inherit}
+dialog{width:min(94%,440px)}dialog::backdrop{background:#112e2877}
+h1{font:600 clamp(30px,6vw,45px) Georgia,serif;margin:8px 0 0;overflow-wrap:anywhere}
+h2{margin:4px 0 10px;font-size:21px}
+input,button,select,.button{font:inherit;color:inherit;background:white;border:1px solid #abc1b7;border-radius:8px;padding:8px 10px;min-width:0}
+input,select{width:100%}button,.button,summary{cursor:pointer;font-weight:600}button:hover,.button:hover{background:#e9f5ee;border-color:#107558}
+:focus-visible{outline:3px solid #52ac92;outline-offset:2px}
+.primary{background:#146551;color:white;border-color:#146551}.primary:hover{background:#104a3e}
+label{font-size:14px;font-weight:600;display:block}label input,label select{margin-top:4px;font-weight:400;font-size:16px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:10px}
+.vote{grid-template-columns:1fr 2fr}
+progress{width:100%;height:9px;accent-color:#146551}#reviewer{width:130px}#position{width:68px;padding:4px}
+#session{font-weight:600;color:#135742;background:#e6f1e8;padding:4px 10px;border-radius:20px}
+#flash,#warning,#storageError{color:#963e10;font-weight:600}
+#warning:not(:empty),#storageError:not(:empty){background:#fff4e8;border-radius:6px;padding:7px}
+#checked{width:17px;height:17px;vertical-align:middle;accent-color:#146551}
+#identity{font-size:12px}#tags{font-weight:600;color:#276552}
+details{font-size:14px}summary{padding:4px 0}
+#choices{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+#choices button,.light{padding:6px 9px;font-size:13px;border-color:#ccddd3;background:#f4f8f4}
+#choices button:hover,.light:hover,#choices button[aria-pressed=true]{background:#dcefe5;border-color:#659884}
+#evidence{border-block:1px solid #d8e3d9;margin:12px 0;padding:9px 0}
+#proof{background:#edf5ef;border-radius:9px;padding:10px;margin-top:7px;overflow-wrap:anywhere}
+#proof p,#proof summary{color:#214c41}
+table{font-size:13px;width:100%;border-collapse:collapse;background:white;margin:6px 0}
+td,th{text-align:left;padding:5px 8px;border-bottom:1px solid #d8e3d9}
+tr.current{font-weight:700;background:#dcebe1}
+#tools{margin:10px 0}#tools>*{font-size:13px}
+#download{font-weight:700}#status{min-height:18px}
+kbd{border:1px solid #cedbd0;border-radius:4px;padding:1px 4px;font:12px system-ui}
+#quickMode{width:auto;accent-color:#146551}
+#quick,#cutBox,#draftTop,#votes,.fast .normal{display:none}
+.fast #quick,.fast #cutBox,.fast #votes{display:block}
+.fast #draftTop:not([hidden]){display:inline-block}
+.fast h1{font-size:clamp(23px,5vw,31px);margin-top:2px}
+.fast #identity{margin-left:auto}
+#cutBox{margin:4px 0 8px}
+#cutBox .line{margin-top:4px}
+#cuts{display:flex;position:relative;width:max-content;max-width:100%;margin:4px 0;user-select:none}
+#cuts span{flex:1 1 41px;width:41px;min-width:0;line-height:52px;text-align:center;
+ font:600 33px/52px Georgia,serif;border-bottom:2px solid #d9e6df}
+#cuts button{position:absolute;width:var(--cell);height:100%;transform:translateX(-50%);padding:0;
+ border:0;background:transparent;touch-action:manipulation}
+#cuts button::before{content:"";display:block;width:2px;height:32px;margin:auto;background:#d4e0d9;border-radius:6px}
+#cuts button:hover::before,#cuts button:focus-visible::before{background:#539e83;width:4px}
+#cuts button[aria-pressed=true]::before{background:#0a7053;width:4px;height:42px}
+#cuts button[aria-pressed=true]::after{content:"";position:absolute;bottom:0;left:50%;
+ transform:translateX(-50%);border:5px solid transparent;border-bottom-color:#0a7053}
+#cuts button:focus-visible{outline-offset:-2px}
+.fast #parts{font-weight:600;color:#125844;background:#f5f9f6}
+.fast #entry{margin-top:6px}
+.fast #partsLabel{margin-top:0}
+#partsLabel{margin-top:10px}
+.picks{display:flex;align-items:center;flex-wrap:wrap;gap:5px;margin:7px 0}
+.picks strong{font-size:14px;width:90px}
+.picks button{display:flex;align-items:center;justify-content:center;gap:6px;padding:7px 10px;font-size:14px}
+.picks button[aria-pressed=true],#bare[aria-pressed=true]{background:#146551;border-color:#146551;color:white}
+.picks kbd{font-size:11px;min-width:18px;color:#526d65;background:#f6f8f6}
+.fast .vote{grid-template-columns:auto 1fr;align-items:end}
+.fast #votes .picks{margin:0}
+.fast #votes strong{width:auto}
+.fast #tags{margin:3px 0}
+.fast #draft{display:none}
+#draftTop{background:#e4f2e9;border-color:#82b69e;color:#114d3c}
+#draftTop:hover{background:#cbead8}
+@media(max-width:790px){
+ .picks kbd{display:none}
+ .picks strong{width:78px}
+ .picks button{padding:7px 8px}
+ .fast .vote{grid-template-columns:1fr}
+}
+@media(max-width:600px){
+ .picks{gap:4px}.picks strong{width:100%}
+ #cuts span{font-size:clamp(16px,calc(66vw / var(--length)),28px);line-height:48px}
+ #cuts button::before{height:26px;width:1px}
+ #cuts button[aria-pressed=true]::before{height:36px;width:3px}
+ #cutBox .line{flex-wrap:wrap}
+ .fast #identity{margin-left:0}
+ #cutHint{font-size:12px}
+ .fast #draftTop{font-size:13px}
+ main{margin:8px auto}article{padding:12px}button,.button{font-size:14px}
+ .grid{gap:6px;grid-template-columns:repeat(3,minmax(0,1fr))}.vote{grid-template-columns:1fr}
+ select{padding:8px 2px;font-size:14px!important}#reviewer{width:112px}
+ #save{flex-grow:1}#parts{font-size:16px}#identity{display:block}#keys{display:none}
+}
 </style>
 <main>
-<header><strong>Türkçe morfoloji · Form __SLOT__</strong><label>İnceleyen <input id="reviewer" placeholder="Kişisel kodun" autocomplete="off" required></label></header>
-<p>Her sözcüğü bağımsız çözümle. İlk geçişte kaynakları incelemeden önce taslağını saklayabilirsin. Kabul için kaynak ve tarama kanıtını ayrıca kontrol et.</p>
-<details><summary>Kısa kılavuz ve kayıt bilgisi</summary>
-<p>Kökü ve her eki ayrı yaz. Kaynaştırma harfini onu izleyen eke ekle. Örneğin “ev-ler-imiz-den” için ad çoğul, iyelik biz, hâl ayrılma. Birden fazla olası okuma varsa kararsız seç ve nedenini yaz. Ek kodlarını seçimlerinden türetiyoruz.</p>
-<p>Kaydettiğin satırlar bu tarayıcıda tutulur. Düzenli olarak JSONL indir. Başka cihazda aynı forma dosyayı yükleyerek devam edebilirsin. İnceleyenler birbirinin dosyasını kullanmamalı. Hiçbir kayıt sunucuya gönderilmez.</p>
-</details>
+<header><strong>Türkçe morfoloji · Form __SLOT__</strong>
+<label>İnceleyen <input id="reviewer" placeholder="Kişisel kodun" autocomplete="off" required></label>
+<label><input id="quickMode" type="checkbox" checked> Hızlı mod</label>
+<details><summary>Kılavuz ve kısayollar</summary>
+<p>Hızlı modda iki harfin arasına tıklayıp sınır ekle veya kaldır. Ek yoksa “Eksiz” seç. İstersen kök ve ekleri elle yazabilirsin. Klavyede Tab ile ayırıcıya geç, oklarla yer değiştir, boşlukla sınır koy. Yazı alanlarının dışındayken düğmelerin üzerindeki tuşları kullan. Hızlı modu kapatırsan eski menüler açılır.</p>
+<p>Önce kendi çözümlemeni yap. Örneğin “ev-ler-imiz-den” için çoğul, bizim ve ayrılma seçilir. Kaynaştırma harfini sonraki eke ekle. Hem gerçek hem yapay kökler var.</p>
+<p><b>İlk tur</b> · Kararı boş bırakıp “Taslak kaydet” ile ilerle. Bunlar JSONL dosyasında geçici Kararsız kayıtlarıdır. İlk turun sonunda JSONL indirip sakla.</p>
+<p><b>İkinci tur</b> · “Kanıt bekleyen” ile kaydına dön. Kök çiftini, kaynak konumunu ve tarama tablosunu incele. Kutuyu kendin işaretle. Tek ve uygun çözümleme için Kabul, açık bir hata için Ret, belirsizlikte Kararsız seç. Uygun gerekçeye tıkla veya kendin yaz.</p>
+<p>Alt + 1 / 2 / 3 ile Kabul / Ret / Kararsız seç. Alt + Q / W / E ile gerekçe seç. Alt + T taslak kaydeder. Alt + G kanıtı açar. Ctrl + Enter kararı kaydeder. Tab sonraki alana geçer.</p>
+<p>Kayıtlar bu dosyayı açtığın tarayıcıda tutulur. Düzenli olarak JSONL indir. Dosyayı taşırsan aynı harfli forma yedeğini yükle. Hiçbir yanıt otomatik gönderilmez.</p>
+</details></header>
+<p id="storageError" role="alert"></p>
 <article>
-<div class="line"><label>Sıra <input id="position" type="number" min="1"></label><small id="count"></small></div>
-<progress id="progress"></progress>
-<h1 id="word"></h1><small id="identity"></small>
-<form id="entry">
-<label style="margin-top:14px">Kök ve ekler<input id="parts" autocomplete="off" placeholder="Kök-ek-ek"></label>
-<div class="grid">
+<div class="line"><label>Sıra <input id="position" type="number" min="1"></label><small id="count"></small><small id="session"></small></div>
+<progress id="progress" aria-label="Toplam ilerleme"></progress>
+<div class="line"><h1 id="word"></h1><small id="identity"></small></div>
+<div id="cutBox">
+<div class="line"><small id="cutHint">Ayırmak için harflerin arasına tıkla. Tekrar tıklarsan sınır kalkar.</small>
+<button type="button" class="light" id="bare" aria-keyshortcuts="B"><kbd>B</kbd> Eksiz</button></div>
+<div id="cuts" role="group" aria-label="Kök ve ek sınırları" aria-describedby="cutHint"></div>
+</div>
+<form id="entry" novalidate>
+<label id="partsLabel">Kök ve ekler<input id="parts" autocomplete="off" spellcheck="false" placeholder="Kök-ek-ek"></label>
+<div id="quick"></div>
+<div class="grid normal">
 <label>Adın sayısı<select id="num"><option value="">Seç</option><option value="Sing">Tekil</option><option value="Plur">Çoğul</option></select></label>
 <label>İyelik<select id="poss"><option value="">Seç</option><option value="none">Yok</option><option value="1SG">Benim</option><option value="2SG">Senin</option><option value="3SG">Onun</option><option value="1PL">Bizim</option><option value="2PL">Sizin</option><option value="3PL">Onların</option></select></label>
 <label>Hâl<select id="kind"><option value="">Seç</option><option value="Nom">Yalın</option><option value="Acc">Belirtme</option><option value="Dat">Yönelme</option><option value="Loc">Bulunma</option><option value="Abl">Ayrılma</option><option value="Gen">İlgi</option></select></label>
 </div>
-<p id="tags"></p>
-<div class="grid" style="grid-template-columns:1fr 2fr">
-<label>Karar<select required id="vote"><option value="">Seç</option><option value="accept">Kabul</option><option value="reject">Ret</option><option value="unsure">Kararsız</option></select></label>
-<label>Gerekçe<input id="reason" required autocomplete="off" placeholder="Kısa bir açıklama"></label>
+<div class="line"><p id="tags"></p><button type="button" id="draftTop" aria-keyshortcuts="X"><kbd>X</kbd> Taslak kaydet →</button></div>
+<p id="warning" role="status"></p>
+<div class="grid vote">
+<div id="votes"></div>
+<label class="normal">Karar<select id="vote"><option value="">Seç</option><option value="accept">Kabul</option><option value="reject">Ret</option><option value="unsure">Kararsız</option></select></label>
+<label>Gerekçe<input id="reason" autocomplete="off" placeholder="Karar seç, hazır gerekçeye tıkla veya yaz"></label>
 </div>
+<div id="choices"></div>
+<section id="evidence">
+<div class="line"><button type="button" id="showProof" class="light" aria-expanded="false" aria-controls="proof">2. tur · Kanıtı aç</button><small id="hint"></small></div>
+<div id="proof" hidden>
+<div id="facts"></div>
 <label><input id="checked" type="checkbox"> Kök çiftini, kaynak kaydını ve tarama kanıtını kontrol ettim.</label>
+</div>
+</section>
 <p id="flash" role="status"></p>
-<nav><button type="button" id="back">← Geri</button><button type="button" id="next">İleri →</button><button type="submit" id="save">Kaydet ve ilerle</button></nav>
+<nav><div><button type="button" id="back" aria-label="Geri">←</button> <button type="button" id="next" aria-label="İleri">→</button></div>
+<button type="button" id="draft" title="Geçici Kararsız olarak sakla ve ilerle">Taslak kaydet</button>
+<button type="submit" class="primary" id="save">Kaydet ve ilerle</button></nav>
 </form>
 </article>
-<nav><button id="pending">İlk eksik kayıt</button><label class="button">JSONL yükle<input type="file" id="load" hidden accept=".jsonl"></label><button id="download">JSONL indir ↓</button></nav>
+<nav id="tools"><button id="pending">İlk eksik kayıt</button><button id="unchecked">Kanıt bekleyen</button>
+<label class="button">JSONL yükle<input type="file" id="load" hidden accept=".jsonl"></label>
+<button id="original">İlk turu indir</button><button id="download">JSONL indir ↓</button></nav>
 <p id="status" role="status"></p>
+<small id="keys"><kbd>Alt 1 / 2 / 3</kbd> karar · <kbd>Alt Q / W / E</kbd> gerekçe · <kbd>Alt T</kbd> taslak · <kbd>Alt G</kbd> kanıt · <kbd>Ctrl Enter</kbd> kaydet</small>
 </main>
+<dialog id="pause" aria-labelledby="pauseTitle">
+<h2 id="pauseTitle">25 kayıt tamamlandı</h2>
+<p id="pauseText"></p>
+<nav><button id="backup">JSONL indir ↓</button><button class="primary" id="resume">Devam et</button></nav>
+</dialog>
 <script>
 "use strict";
 const rows=__ROWS__;
 const digest="__DIGEST__", slot="__SLOT__", key="pilot-"+digest+"-"+slot;
+const evidence=__EVIDENCE__;
 const el=id=>document.getElementById(id), val=id=>el(id).value.trim();
 const ids=new Map(rows.map(r=>[r.example_id,r]));
-let saved=new Map(), pos=0, dirty=false;
+const draftReason="İlk çözümleme tamamlandı. Kanıt incelemesi bekliyor.";
+const reasons={
+ accept:[
+  ["Ekler uygun","Eklerin sırası ve ses uyumu uygun. Tek bir çözümleme görüyorum."],
+  ["Tek okuma","Kök ve ek sınırları açık. Başka bir okuma bulamadım."],
+  ["Yalın kök","Sözcük ek almamış bir isim olarak tek bir okumaya izin veriyor."]],
+ reject:[
+  ["Ünlü uyumu","Eklerden biri kökün ünlü uyumuna aykırı."],
+  ["Ünsüz uyumu","Ek başındaki ünsüz, son sesteki sertlik kuralına uymuyor."],
+  ["Ek sırası","Eklerin sıralaması hedeflenen isim çekimine uymuyor."]],
+ unsure:[
+  ["Birden çok okuma","Bağlam olmadan birden fazla çözümleme mümkün."],
+  ["Kök sınırı","Kökün nerede bittiğinden emin olamadım."],
+  ["İyelik veya hâl","İyelik ve hâl eklerini kesin olarak ayıramadım."]]
+};
+const presets=Object.values(reasons).flat().map(x=>x[1]);
+let saved=new Map(), first=new Map(), session=new Set(), pos=0, dirty=false;
+let storageOK=true, previous=null, previousFirst=null;
+const current=()=>rows[pos].example_id;
+const pending=()=>rows.findIndex(r=>!saved.has(r.example_id));
+const waiting=r=>saved.has(r.example_id)&&!saved.get(r.example_id).evidence_checked;
+const needsCheck=()=>rows.findIndex(waiting);
 function message(t){el("flash").textContent=t}
-function pending(){return rows.findIndex(r=>!saved.has(r.example_id))}
-function tags(){
+function status(t){el("status").textContent=t}
+function segments(){return val("parts")?val("parts").normalize("NFC").split("-").map(x=>x.trim()):[]}
+function codes(){
  const p=val("poss"), c=val("kind"), a=[];
  if(val("num")==="Plur")a.push("PL");
  if(p&&p!=="none")a.push("POSS_"+p);
  if(c&&c!=="Nom")a.push(c.toUpperCase());
- el("tags").textContent="Ek kodları · "+(a.join(" + ")||"—");
  return a;
 }
+function issue(full, finished=false){
+ const parts=segments(), word=rows[pos].surface, joined=parts.join("");
+ if(!parts.length)return full?"Kök ve ekleri yaz. Ek yoksa yalnızca kökü yaz.":"";
+ if(parts.some(x=>!x))return "Boş parça var. Başta, sonda veya yan yana tire bırakma.";
+ if(joined!==word){
+  if(!full&&!finished&&word.startsWith(joined))return "";
+  return "Tireleri kaldırınca “"+joined+"” oluyor. Ekrandaki sözcük “"+word+"”.";
+ }
+ const missing=["num","poss","kind"].find(k=>!val(k));
+ if(missing)return full?({num:"Adın sayısını seç.",poss:"İyeliği seç. İyelik eki yoksa Yok seç.",kind:"Hâli seç."})[missing]:"";
+ const count=parts.length-1, a=codes();
+ if(count===a.length)return "";
+ const selected=["num","poss","kind"].filter((k,i)=>val(k)!==["Sing","none","Nom"][i])
+  .map(k=>el(k).selectedOptions[0].textContent);
+ let detail=selected.length?" Ek gerektiren seçimlerin “"+selected.join(", ")+"”.":" Seçimlerinin hiçbiri ek gerektirmiyor.";
+ if(count<a.length&&val("poss")!=="none")detail+=" İyelik için ayrı bir ek yazdın mı? İyelik yoksa “Yok” seç.";
+ return count+" ek ayırdın, seçimlerin "+a.length+" ek gerektiriyor."+detail;
+}
+function explain(){
+ syncQuick();
+ el("tags").textContent="Ek kodları · "+(codes().join(" + ")||"—");
+ el("warning").textContent=issue(false,document.activeElement!==el("parts"));
+}
+function mark(){dirty=true;message("");explain()}
+function choices(){
+ const box=el("choices");box.replaceChildren();
+ for(const [i,[label,reason]] of (reasons[val("vote")]||[]).entries()){
+  const b=document.createElement("button");
+  b.type="button";b.textContent=label;b.title=reason+" (Alt+"+"QWE"[i]+")";
+  b.setAttribute("aria-pressed",val("reason")===reason);
+  b.onclick=()=>{
+   if(val("reason")&&!presets.includes(val("reason"))&&!confirm("Yazdığın gerekçe değiştirilsin mi?"))return;
+   el("reason").value=reason;mark();choices();
+  };
+  box.append(b);
+ }
+}
+function changeVote(){
+ if(presets.includes(val("reason"))&&!(reasons[val("vote")]||[]).some(x=>x[1]===val("reason")))el("reason").value="";
+ choices();mark();
+}
+function ballot(draft){
+ const p=val("poss"), has=p&&p!=="none";
+ return {...rows[pos],slot,candidate_sha256:digest,reviewer_id:val("reviewer"),
+  segments:segments(),morphemes:codes(),features:{
+   Number:val("num")||null,Case:val("kind")||null,Possession:p?(has?"Yes":"No"):null,
+   "Person[psor]":has?p[0]:null,"Number[psor]":has?(p.endsWith("SG")?"Sing":"Plur"):null},
+  decision:draft?"unsure":val("vote"),reason:draft?draftReason:val("reason"),
+  evidence_checked:!draft&&el("checked").checked,timestamp_utc:new Date().toISOString()};
+}
+function add(parent,tag,text){
+ const node=document.createElement(tag);node.textContent=text;parent.append(node);return node;
+}
+// Both views edit the same controls. No candidate analyses or neighbor answers are used.
+const pickKeys=new Map();
+function buildPicks(id,keys){
+ const select=el(id), title=select.parentElement.firstChild.textContent.trim();
+ const group=add(el(id==="vote"?"votes":"quick"),"div","");
+ group.className="picks";group.setAttribute("role","group");group.setAttribute("aria-label",title);
+ add(group,"strong",title);
+ for(const [i,opt] of [...select.options].slice(1).entries()){
+  const b=add(group,"button","");
+  b.type="button";b.dataset.field=id;b.value=opt.value;
+  if(keys){
+   const key=keys[i];
+   pickKeys.set(key,b);
+   add(b,"kbd",key).setAttribute("aria-hidden","true");
+   b.setAttribute("aria-keyshortcuts",key);
+  }
+  b.append(opt.textContent);
+  b.onclick=()=>{
+   select.value=select.value===b.value?"":b.value;
+   if(id==="vote")changeVote();else mark();
+  };
+ }
+}
+function cutPositions(){
+ const pieces=segments(), cuts=new Set();
+ if(pieces.join("")===rows[pos].surface){
+  let offset=0;
+  for(const piece of pieces.slice(0,-1)){offset+=piece.length;cuts.add(offset)}
+ }
+ return cuts;
+}
+function setCuts(index){
+ const word=rows[pos].surface, cuts=cutPositions();
+ if(val("parts")&&segments().join("")!==word&&!confirm("Elle girdiğin yazımı ekrandaki sözcükle değiştireyim mi?"))return;
+ if(!index)cuts.clear();
+ else if(cuts.has(index))cuts.delete(index);
+ else cuts.add(index);
+ el("parts").value=word.split("").map((c,i)=>(cuts.has(i)?"-":"")+c).join("");
+ mark();
+}
+function buildCuts(word){
+ const bar=el("cuts");bar.replaceChildren();
+ bar.style.setProperty("--length",word.length);
+ bar.style.setProperty("--cell",(100/word.length)+"%");
+ for(const c of word)add(bar,"span",c).setAttribute("aria-hidden","true");
+ for(let i=1;i<word.length;i++){
+  const b=add(bar,"button","");
+  b.type="button";b.style.left=(100*i/word.length)+"%";
+  b.setAttribute("aria-label",i+". harften sonra ayır · "+word.slice(0,i)+"-"+word.slice(i));
+  b.onclick=()=>setCuts(i);
+  b.onkeydown=e=>{
+   if(e.altKey||e.ctrlKey||e.metaKey)return;
+   if(e.key==="ArrowLeft"||e.key==="ArrowRight"){
+    e.preventDefault();
+    const next=e.key==="ArrowLeft"?b.previousElementSibling:b.nextElementSibling;
+    if(next?.tagName==="BUTTON")next.focus();
+   }
+  };
+ }
+}
+function syncQuick(){
+ const cuts=cutPositions();
+ el("cuts").querySelectorAll("button").forEach((b,i)=>b.setAttribute("aria-pressed",cuts.has(i+1)));
+ el("bare").setAttribute("aria-pressed",val("parts")===rows[pos].surface);
+ document.querySelectorAll(".picks button").forEach(b=>b.setAttribute("aria-pressed",val(b.dataset.field)===b.value));
+ el("draftTop").hidden=!!(val("vote")||val("reason")||el("checked").checked);
+}
+function quickMode(){
+ document.body.classList.toggle("fast",el("quickMode").checked);
+ syncQuick();
+}
+function focusNew(){
+ if(el("quickMode").checked)el("cuts").querySelector("button")?.focus();
+ else el("parts").focus();
+}
+buildPicks("num","12");
+buildPicks("poss","QWERTYU");
+buildPicks("kind","ASDFGH");
+buildPicks("vote","");
+el("bare").onclick=()=>setCuts(0);
+el("draftTop").onclick=()=>save(true);
+try{el("quickMode").checked=localStorage.getItem(key+"-mode")!=="classic"}catch{}
+el("quickMode").onchange=()=>{
+ quickMode();
+ try{localStorage.setItem(key+"-mode",el("quickMode").checked?"fast":"classic")}catch{}
+};
+quickMode();
+function table(parent,items){
+ const t=add(parent,"table",""), header=t.insertRow();
+ for(const title of ["Yapay biçim","UD","Zemberek"])add(header,"th",title);
+ for(const [id,check] of items){
+  const tr=t.insertRow();
+  if(id===current())tr.className="current";
+  add(tr,"td",check.query+(id==="root"?" · kök":""));
+  for(const source of ["ud-tr-gb","zemberek-master"])add(tr,"td",check[source]??"Eksik");
+ }
+}
+function proof(){
+ const r=rows[pos], pair=evidence[r.pair_id], facts=el("facts");
+ facts.replaceChildren();
+ el("checked").disabled=!pair;
+ if(!pair){add(facts,"p","Bu formda kanıt bulunmuyor. Kaynakları doğrulamadan kabul edemezsin.");return}
+ add(facts,"b",r.pair_id+" · "+pair.lemma+" (gerçek) / "+pair.nonce+" (yapay)");
+ add(facts,"p","UD Turkish GB · "+pair.sentence+" · "+pair.token+". sözcük “"+pair.form+"” · isim kökü “"+pair.lemma+"”.");
+ const all=Object.entries(pair.checks);
+ table(facts,all.filter(([id])=>id==="root"||id===current()));
+ add(facts,"p",(pair.checks[current()]?"":"Gerçek sözcüklerde tarama yalnızca yapay eşe uygulanır. ")+
+  "0, bu kaynakta tam eşleşme bulunmadığını gösterir. Tek başına kabul gerekçesi değildir.");
+ const details=add(facts,"details","");
+ add(details,"summary","Çiftin tüm taramaları, denemeler ve dışlamalar");
+ table(details,all);
+ for(const a of pair.attempts){
+  const hits=a.hits.map(h=>h.join(" · ")).join(", ");
+  add(details,"p",a.attempt+". deneme · "+a.nonce+(a.rejection?" · elendi · "+(a.rejection==="exact-hit"?"tam eşleşme "+hits:"tekrarlanan kök"):" · aday"));
+ }
+ for(const [reason,items] of Object.entries(pair.excluded)){
+  add(details,"b",reason==="ambiguous"?"Birden fazla okuma":"Pilot kapsamı dışında");
+  add(details,"p",items.join(", "));
+ }
+}
+function toggleProof(){
+ const opening=el("proof").hidden;
+ if(opening&&!first.has(current())){
+  if(!val("reviewer"))return message("Önce inceleyen kodunu yaz.");
+  const provisional=["reject","unsure"].includes(val("vote"));
+  if(provisional&&!val("reason"))return message("Önce ilk okuman için bir gerekçe yaz.");
+  if(!provisional&&issue(true))return message(issue(true));
+  first.set(current(),ballot(!provisional));
+  persist();el("reviewer").disabled=true;
+  status("İlk okuman ayrı saklandı. İlk turu indir ile yedekleyebilirsin.");
+ }
+ if(opening)proof();
+ el("proof").hidden=!opening;
+ el("showProof").textContent=opening?"Kanıtı gizle":"2. tur · Kanıtı aç";
+ el("showProof").setAttribute("aria-expanded",String(opening));
+ message("");
+}
+function counts(){
+ const checked=[...saved.values()].filter(v=>v.evidence_checked).length;
+ el("count").textContent=saved.size+" / "+rows.length+" kayıtlı · "+checked+" kanıt kontrolü";
+ el("progress").max=rows.length;el("progress").value=saved.size;
+ el("session").textContent="Oturum · "+session.size+" / 25";
+ el("original").disabled=!first.size;
+}
+function leave(){
+ if(!dirty||confirm("Kaydedilmemiş değişiklikleri bırakmak istiyor musun?"))return true;
+ el("position").value=pos+1;return false;
+}
 function display(index){
- if(dirty&&!confirm("Kaydedilmemiş düzenlemeleri bırakmak istiyor musun?")){el("position").value=pos+1;return}
+ if(!leave())return;
  pos=Math.max(0,Math.min(rows.length-1,index));
- const r=rows[pos], v=saved.get(r.example_id)||r, f=v.features;
+ const r=rows[pos], v=saved.get(current())||first.get(current())||r, f=v.features;
  el("position").value=pos+1;el("position").max=rows.length;
  el("word").textContent=r.surface;el("identity").textContent=r.pair_id+" · "+r.example_id;
- el("count").textContent=saved.size+" / "+rows.length+" kayıtlı";
- el("progress").max=rows.length;el("progress").value=saved.size;
+ buildCuts(r.surface);
  el("parts").value=v.segments.join("-");el("num").value=f.Number||"";el("kind").value=f.Case||"";
  el("poss").value=f.Possession==="No"?"none":f.Possession==="Yes"?f["Person[psor]"]+(f["Number[psor]"]==="Sing"?"SG":"PL"):"";
- el("vote").value=v.decision||"";el("reason").value=v.reason;el("checked").checked=!!v.evidence_checked;
- el("reviewer").disabled=saved.size>0;
- tags();dirty=false;message(v.decision?"Kayıtlı karar · "+v.decision:"");
+ const draft=v.decision==="unsure"&&v.reason===draftReason;
+ el("vote").value=draft?"":v.decision||"";el("reason").value=draft?"":v.reason;
+ el("checked").checked=!!v.evidence_checked;
+ el("reviewer").disabled=saved.size+first.size>0;
+ el("facts").replaceChildren();el("proof").hidden=true;
+ el("showProof").textContent="2. tur · Kanıtı aç";el("showProof").setAttribute("aria-expanded","false");
+ el("hint").textContent=v.evidence_checked?"Kanıtı kontrol ettin.":draft?"Taslak · Kanıt kontrolü bekliyor.":v.decision?
+   "Kayıtlı karar · "+el("vote").selectedOptions[0].textContent:"İlk turda kararı boş bırak. Taslaklar geçici Kararsız olarak saklanır.";
+ counts();choices();explain();dirty=false;message("");
+}
+function progress(){
+ const empty=pending(), unchecked=needsCheck();
+ return empty>=0?empty:unchecked>=0?unchecked:0;
+}
+function unavailable(text){
+ storageOK=false;
+ el("storageError").textContent=text+" Bu sekmedeki yanıtlar bellekte. Kapatmadan önce JSONL indir.";
 }
 function persist(){
- try{localStorage.setItem(key,JSON.stringify([...saved.values()]));el("status").textContent="Tarayıcıya kaydedildi. Düzenli olarak JSONL indir."}
- catch{el("status").textContent="Tarayıcı kaydı kullanılamıyor. Sayfayı kapatmadan JSONL indir."}
+ if(!storageOK)return;
+ try{
+  if(localStorage.getItem(key)!==previous||localStorage.getItem(key+"-first")!==previousFirst){
+   return unavailable("Başka bir sekme kayıtları değiştirdi. Üzerine yazılmadı.");
+  }
+  const main=JSON.stringify([...saved.values()]), initial=JSON.stringify([...first.values()]);
+  localStorage.setItem(key+"-first",initial);previousFirst=initial;
+  if(saved.size){localStorage.setItem(key,main);previous=main}
+  localStorage.setItem(key+"-session",JSON.stringify([...session]));
+ }catch{unavailable("Tarayıcı kaydedemedi.")}
 }
-function restore(entries){
- const next=new Map();let name="";
+function parse(entries){
+ const map=new Map();let name="";
  for(const v of entries){
   const r=ids.get(v.example_id);
   if(!r||v.surface!==r.surface||v.pair_id!==r.pair_id||v.candidate_sha256!==digest||
-    v.slot!==slot||!v.reviewer_id||(name&&name!==v.reviewer_id)||next.has(v.example_id)||
-    !Array.isArray(v.segments)||!v.features||!["accept","reject","unsure"].includes(v.decision))throw Error();
-  next.set(v.example_id,v);name=v.reviewer_id;
+    v.slot!==slot||typeof v.reviewer_id!=="string"||!v.reviewer_id.trim()||(name&&name!==v.reviewer_id)||
+    map.has(v.example_id)||!Array.isArray(v.segments)||!v.segments.every(s=>typeof s==="string")||
+    !v.features||!Array.isArray(v.morphemes)||!["accept","reject","unsure"].includes(v.decision)||
+    (v.decision==="accept"&&v.evidence_checked!==true)||typeof v.reason!=="string"||!v.reason.trim())throw Error();
+  map.set(v.example_id,v);name=v.reviewer_id;
  }
- if(!next.size)throw Error();
- saved=next;el("reviewer").value=name;dirty=false;
+ if(!map.size)throw Error();
+ return map;
 }
-el("entry").oninput=()=>{dirty=true;tags()};
-el("entry").onsubmit=e=>{
- e.preventDefault();
- const r=rows[pos], decision=val("vote"), reviewer_id=val("reviewer"), reason=val("reason");
- const segments=val("parts")?val("parts").normalize("NFC").split("-").map(x=>x.trim()):[];
- const p=val("poss"), has=p&&p!=="none", morphemes=tags();
- const features={Number:val("num")||null,Case:val("kind")||null,Possession:p?(has?"Yes":"No"):null,
- "Person[psor]":has?p[0]:null,"Number[psor]":has?(p.endsWith("SG")?"Sing":"Plur"):null};
- const evidence_checked=el("checked").checked;
- if(!reviewer_id||!reason)return message("İnceleyen ve gerekçe gerekli.");
- if(decision==="accept"){
-  if(!features.Number||!features.Case||!p||segments.some(x=>!x)||segments.join("")!==r.surface||segments.length!==morphemes.length+1)
-   return message("Kökü, ek sayısını, sözcüğün yazılışını ve tüm seçimleri kontrol et.");
-  if(!evidence_checked)return message("Kabulden önce kanıtları incele ve kutuyu işaretle.");
- }
- saved.set(r.example_id,{...r,slot,candidate_sha256:digest,reviewer_id,segments,morphemes,features,decision,reason,evidence_checked,timestamp_utc:new Date().toISOString()});
- dirty=false;persist();display(pos+1);el("parts").focus();
-};
+function restore(){
+ try{
+  previous=localStorage.getItem(key);
+  if(previous)saved=parse(JSON.parse(previous));
+  previousFirst=localStorage.getItem(key+"-first");
+  if(previousFirst)first=parse(JSON.parse(previousFirst));
+  const names=new Set([...saved.values(),...first.values()].map(v=>v.reviewer_id));
+  if(names.size>1)throw Error();
+  for(const [id,v] of saved)if(!first.has(id))first.set(id,v);
+  const past=JSON.parse(localStorage.getItem(key+"-session")||"[]");
+  session=new Set(past.filter(id=>saved.has(id)));
+ }catch{unavailable("Önceki kayıtlar okunamadı. Tarayıcıdaki verilerin üzerine yazılmadı.")}
+ el("reviewer").value=(saved.values().next().value||first.values().next().value)?.reviewer_id||"";
+}
+function download(original=false){
+ const data=original?first:saved;
+ if(!data.size)return message("Henüz kayıt yok.");
+ const text=[...data.values()].map(v=>JSON.stringify(v)).join("\n")+"\n";
+ const a=document.createElement("a");a.download="review-"+slot+(original?"-ilk-tur":"")+".jsonl";
+ a.href=URL.createObjectURL(new Blob([text],{type:"application/x-ndjson"}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);
+ status(data.size+" kayıt için indirme başlatıldı."+(dirty?" Kaydedilmemiş değişiklikler dahil edilmedi.":""));
+}
+function pause(){
+ el("pauseText").textContent=saved.size+" / "+rows.length+" kayıt saklandı. Yedeğini indirip dinlenebilirsin. Formu tekrar açtığında kaldığın yerden devam edebilirsin.";
+ el("pause").showModal();
+}
+function save(draft){
+ if(!val("reviewer")){el("reviewer").focus();return message("İnceleyen kodunu yaz.")}
+ const decision=val("vote");
+ if(draft&&(decision||val("reason")||el("checked").checked))return message("Karar veya gerekçe girdin. Kaydet ve ilerle ile kaydet.");
+ if(!draft&&!decision)return message("Karar seç veya ilk tur için Taslak kaydet kullan.");
+ if((draft||decision==="accept")&&issue(true))return message(issue(true));
+ if(!draft&&!val("reason"))return message("Bir gerekçe seç veya kendin yaz.");
+ if(!draft&&decision==="accept"&&!el("checked").checked)return message("Kabul için kanıtı aç, incele ve kontrol kutusunu işaretle.");
+ const row=ballot(draft), id=current(), fresh=!saved.has(id);
+ if(!first.has(id))first.set(id,row);
+ saved.set(id,row);session.add(id);dirty=false;
+ persist();
+ const second=!fresh&&row.evidence_checked;
+ const seek=second?waiting:r=>!saved.has(r.example_id);
+ let next=rows.findIndex((r,i)=>i>pos&&seek(r));
+ if(next<0)next=rows.findIndex(seek);
+ if(next<0)next=progress();
+ display(next);
+ if(second&&waiting(rows[pos]))toggleProof();
+ if(saved.size<rows.length)status("Kaydedildi. Düzenli olarak JSONL indir.");
+ else if(needsCheck()>=0)status("Tüm satırlar kayıtlı. İlk turu indirip sakla. Kanıt kontrolü bekleyen "+rows.filter(waiting).length+" kayıt var.");
+ else status("Tüm kayıtlar ve kanıt kontrolleri tamam. Son JSONL dosyanı indir.");
+ if(session.size>=25)pause();
+ else if(!saved.has(current()))focusNew();
+}
+el("entry").oninput=mark;
+el("parts").onblur=explain;
+el("vote").onchange=changeVote;
+el("reason").oninput=choices;
+el("entry").onsubmit=e=>{e.preventDefault();save(false)};
+el("draft").onclick=()=>save(true);
+el("showProof").onclick=toggleProof;
+el("checked").onchange=()=>{el("hint").textContent=el("checked").checked?"Kanıt kontrolünü işaretledin.":"Kanıt kontrolü bekliyor."};
 el("position").onchange=()=>display(Math.trunc(Number(val("position")))-1);
 el("back").onclick=()=>display(pos-1);el("next").onclick=()=>display(pos+1);
-el("pending").onclick=()=>pending()<0?message("Tüm kayıtlar tamam. JSONL indir."):display(pending());
-el("download").onclick=()=>{
- if(dirty||!saved.size)return message("Önce kaydı tamamla.");
- const text=[...saved.values()].map(v=>JSON.stringify(v)).join("\n")+"\n";
- const a=document.createElement("a");a.download="review-"+slot+".jsonl";
- a.href=URL.createObjectURL(new Blob([text],{type:"application/x-ndjson"}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);
+el("pending").onclick=()=>pending()<0?message("Tüm satırlar kayıtlı."):display(pending());
+el("unchecked").onclick=()=>{
+ const i=needsCheck();
+ if(i<0)return message("Kanıt bekleyen kayıt yok.");
+ display(i);if(!dirty&&pos===i)toggleProof();
 };
+el("download").onclick=()=>download();
+el("original").onclick=()=>download(true);
+el("backup").onclick=()=>download();
+el("resume").onclick=()=>el("pause").close();
+el("pause").onclose=()=>{session.clear();persist();counts();focusNew()};
 el("load").onchange=async e=>{
  try{
-  const text=await e.target.files[0].text();
-  if((saved.size||dirty)&&!confirm("Bu formdaki ilerlemeyi yüklediğin dosyayla değiştirmek istiyor musun?"))return;
-  restore(text.trim().split(/\r?\n/).map(s=>JSON.parse(s)));persist();display(Math.max(0,pending()));
+  const file=e.target.files[0];if(!file)return;
+  const loaded=parse((await file.text()).trim().split(/\r?\n/).map(s=>JSON.parse(s)));
+  const name=loaded.values().next().value.reviewer_id;
+  if((saved.size||first.size)&&name!==val("reviewer"))return message("Bu dosyada farklı bir inceleyen kodu var.");
+  const conflicts=[...loaded].filter(([id,v])=>saved.has(id)&&JSON.stringify(saved.get(id))!==JSON.stringify(v));
+  if(!leave())return;
+  if(conflicts.length&&!confirm(conflicts.length+" kaydın içeriği farklı. Önce yedeğini indir. Bu kayıtlarda yüklenen sürüm kullanılsın mı?"))return;
+  for(const [id,v] of loaded){
+   saved.set(id,v);
+   if(!first.has(id))first.set(id,v);
+  }
+  el("reviewer").value=name;dirty=false;persist();display(progress());status(loaded.size+" kayıt yüklendi.");
  }catch{message("Dosya geçersiz veya başka bir forma ait.")}
  finally{e.target.value=""}
 };
-window.onbeforeunload=e=>{if(dirty){e.preventDefault();e.returnValue=""}};
-try{const s=localStorage.getItem(key);if(s)restore(JSON.parse(s))}
-catch{el("status").textContent="Önceki kayıt okunamadı. JSONL yedeğini kullan."}
-display(Math.max(0,pending()));
+document.addEventListener("keydown",e=>{
+ if(e.isComposing||el("pause").open||e.shiftKey||e.metaKey||e.getModifierState("AltGraph"))return;
+ if(!e.altKey&&!e.ctrlKey&&el("quickMode").checked&&!e.target.closest("input:not(#quickMode),textarea,select,[contenteditable]")){
+  const letter=e.key.toUpperCase();
+  const pick=letter==="B"?el("bare"):letter==="X"&&!el("draftTop").hidden?el("draftTop"):pickKeys.get(letter);
+  if(pick){e.preventDefault();if(!e.repeat)pick.click();return}
+ }
+ if(e.ctrlKey&&!e.altKey&&e.key==="Enter"){e.preventDefault();if(!e.repeat)save(false);return}
+ if(!e.altKey||e.ctrlKey)return;
+ const action={Digit1:"accept",Digit2:"reject",Digit3:"unsure",KeyQ:0,KeyW:1,KeyE:2,KeyT:"draft",KeyG:"proof"}[e.code];
+ if(action===undefined)return;
+ e.preventDefault();if(e.repeat)return;
+ if(typeof action==="number")el("choices").children[action]?.click();
+ else if(action==="draft")save(true);
+ else if(action==="proof")toggleProof();
+ else {el("vote").value=action;changeVote()}
+});
+window.onbeforeunload=e=>{if(dirty||(!storageOK&&(saved.size||first.size))){e.preventDefault();e.returnValue=""}};
+restore();display(progress());
+if(session.size>=25)pause();
 </script>
 </html>
