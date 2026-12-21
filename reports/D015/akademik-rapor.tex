@@ -1,0 +1,78 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,booktabs,graphicx,xcolor}
+\usepackage[margin=23mm,footskip=11mm]{geometry}
+\usepackage[hidelinks]{hyperref}
+\definecolor{fir}{HTML}{11584F}
+\definecolor{ink}{HTML}{182D32}
+\definecolor{mist}{HTML}{EAF4F0}
+\definecolor{rust}{HTML}{953D1F}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt}
+\setlength{\emergencystretch}{4em}
+\raggedright
+\pagestyle{empty}
+\newcommand{\mast}[2]{{\small\bfseries\color{fir}#1\hfill #2}\par
+\vspace{-6pt}\textcolor{fir}{\rule{\linewidth}{0.8pt}}\par}
+\newcommand{\head}[1]{{\LARGE\bfseries #1\par}\vspace{2pt}}
+\newcommand{\sub}[1]{\par\vspace{7pt}{\large\bfseries\color{fir}#1\par}}
+\newcommand{\boxnote}[1]{\par\begingroup\setlength{\fboxsep}{10pt}\colorbox{mist}{\parbox{\dimexpr\linewidth-20pt\relax}{\raggedright #1}}\par\endgroup}
+\newcommand{\foot}[1]{\vfill{\small\color{fir}\hrule\vspace{6pt}#1\par}}
+\newcommand{\tabstart}{\renewcommand{\arraystretch}{1.17}\small}
+\renewcommand{\baselinestretch}{1.05}\begin{document}\large
+\color{ink}
+\mast{T\"{U}RK\c{C}E B\.{I}\c{C}\.{I}MB\.{I}L\.{I}M \quad / \quad D015}{DANI\c{S}MAN G\"{O}R\"{U}\c{S}MES\.{I} \quad 1 / 2}
+\head{K\"{o}k de\u{g}i\c{s}ti\u{g}inde h\^{a}l bilgisi korunuyor mu?}
+{ Halil Abac{\i} \quad Fatmanur Bulut \quad Samet \"{U}nsal \hfill 21 Aral{\i}k 2026\par}
+\boxnote{\textbf{Ara\c{s}t{\i}rma sorusu.} Ger\c{c}ek adlarla e\u{g}itilen bir s{\i}n{\i}fland{\i}r{\i}c{\i}, daha \"{o}nce e\u{g}itimde g\"{o}rmedi\u{g}i ger\c{c}ek ve yapay k\"{o}klere ayn{\i} ekler getirildi\u{g}inde h\^{a}li ne kadar do\u{g}ru belirliyor? Ayn{\i} soruyu, daha \"{o}nce g\"{o}rmedi\u{g}i ek dizileriyle de s{\i}namak istiyoruz.}
+\sub{\.{I}lk deneyin s{\i}n{\i}r{\i}}
+\.{I}lk \c{c}al{\i}\c{s}mada 36 k\"{o}k \c{c}ifti ve 1.632 bi\c{c}im vard{\i}. Teste be\c{s} \c{c}ift ayr{\i}ld{\i}. Her iki taraftaki 133 bi\c{c}imin 100'\"{u} daha \"{o}nce inceledi\u{g}imiz iki \c{c}iftten geldi. BERTurk'un ikinci katman{\i}nda ger\c{c}ek ve yapay s\"{o}zc\"{u}kler aras{\i}ndaki h\^{a}l fark{\i}, \"{o}rnekler topluca puanland{\i}\u{g}{\i}nda 12,2 puand{\i}. Her \c{c}ifte e\c{s}it a\u{g}{\i}rl{\i}k verince fark 16,7 puana \c{c}{\i}kt{\i}.
+
+Be\c{s} \c{c}iftteki farklar s{\i}ras{\i}yla 7,7, 7,0, 0,0, 68,9 ve 0,0 puan. En b\"{u}y\"{u}k fark, her taraf{\i}nda yaln{\i}zca 13 bi\c{c}im bulunan bir \c{c}ifte ait. Bu oynakl{\i}k daha fazla ba\u{g}{\i}ms{\i}z k\"{o}k toplamam{\i}z{\i}n ba\c{s}l{\i}ca gerek\c{c}esi.
+\sub{Yeni kontrol \quad / \quad Ayn{\i} 20 yapay s\"{o}zc\"{u}k}
+\.{I}ki e\u{g}itim ko\c{s}ulunda da 362 ger\c{c}ek bi\c{c}im kulland{\i}k. Alt{\i} h\^{a}lin e\u{g}itimdeki say{\i}s{\i}n{\i}, model katman{\i}n{\i} ve d\"{u}zenlile\c{s}tirme ayar{\i}n{\i} sabitledik. Bir ko\c{s}ulda testteki yedi ek dizisi e\u{g}itimde yer ald{\i}. Di\u{g}erinde bu dizileri d{\i}\c{s}ar{\i}da b{\i}rakt{\i}k.
+
+{\tabstart\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrr@{}}
+\toprule
+Model ve ayar & Dizi g\"{o}r\"{u}ld\"{u} & Dizi g\"{o}r\"{u}lmedi & Fark (puan)\\
+\midrule
+BERTurk, katman 2 & 0,900 & 0,906 & $-0{,}6$\\
+mBERT, katman 5 & 0,863 & 0,823 & $+4{,}0$\\
+XLM-R, katman 1 & 0,883 & 0,667 & $+21{,}7$\\
+Karakter dizileri, $C=1$ & 0,829 & 0,318 & $+51{,}1$\\
+Karakter dizileri, $C=10$ & 0,887 & 0,845 & $+4{,}2$\\
+\bottomrule\end{tabular*}\par}
+{\small \.{I}lk s\"{u}tun 20 e\u{g}itim \"{o}rnekleminin ortalama makro F1 puan{\i}d{\i}r. \.{I}kinci s\"{u}tun tek bir sabit e\u{g}itim k\"{u}mesine dayan{\i}r. Fark, yuvarlamadan \"{o}nce hesapland{\i}.\par}
+\sub{Bulguyu nas{\i}l yorumluyoruz?}
+BERTurk'ta d\"{u}\c{s}\"{u}\c{s} g\"{o}rmedik. XLM-R'da d\"{u}\c{s}\"{u}\c{s} s\"{u}rd\"{u}. Karakter modelinin sonucu ayara \c{c}ok duyarl{\i}. E\u{g}itimdeki k\"{o}klerin da\u{g}{\i}l{\i}m{\i} h\^{a}l\^{a} de\u{g}i\c{s}ebildi\u{g}i i\c{c}in bu tablo tek ba\c{s}{\i}na ek dizisinin etkisini a\c{c}{\i}klam{\i}yor. Yeni \c{c}al{\i}\c{s}mada her ko\c{s}ulda ayn{\i} k\"{o}kleri kullanmay{\i} \"{o}neriyoruz.
+\foot{Tamamlanan b\"{o}l\"{u}m \quad D014 pilotunun ek analizi \hfill Yeni adaylara puan verilmedi.}
+\newpage
+\mast{T\"{U}RK\c{C}E B\.{I}\c{C}\.{I}MB\.{I}L\.{I}M \quad / \quad D015}{ARA\c{S}TIRMA \"{O}NER\.{I}S\.{I} \quad 2 / 2}
+\head{Ba\u{g}{\i}ms{\i}z s{\i}nama i\c{c}in ne haz{\i}r?}
+\boxnote{\textbf{280 aday \c{c}ift \quad / \quad 16.800 farkl{\i} bi\c{c}im \quad / \quad 6 h\^{a}l}\\[4pt]
+Her ger\c{c}ek ad{\i}n kar\c{s}{\i}s{\i}nda ayn{\i} uzunlukta, \"{u}nl\"{u}leri korunan bir yapay k\"{o}k var. Her iki k\"{o}ke de ayn{\i} 30 \c{c}ekim uygulan{\i}yor. Eski pilot ve \"{o}nceki inceleme paketindeki k\"{o}kleri d{\i}\c{s}ar{\i}da b{\i}rakt{\i}k.}
+\sub{\.{I}nsan incelemesinden \"{o}nce}
+\"{U}\c{c} kaynaktaki tam e\c{s}le\c{s}meleri tarad{\i}k. \c{C}\"{o}z\"{u}mleyicinin s\"{o}zc\"{u}k olarak okuyabildi\u{g}i 56 yapay k\"{o}k \"{o}nerisini eledik. Kalan 8.400 ger\c{c}ek bi\c{c}imin tamam{\i}nda beklenen \c{c}\"{o}z\"{u}m bulundu. 2.544 bi\c{c}imde ba\c{s}ka okumalar da var. \.{I}nceleme formlar{\i} bu sat{\i}rlar{\i} i\c{s}aretliyor.
+
+\"{U}\c{c} modelin s\"{o}zc\"{u}k par\c{c}alay{\i}c{\i}lar{\i} 50.400 girdiyi eksiksiz i\c{s}ledi. BERTurk ger\c{c}ek bi\c{c}imleri ortalama 2,42, yapay bi\c{c}imleri 3,64 par\c{c}aya ay{\i}rd{\i}. Bu fark{\i} ayr{\i}ca inceleyece\u{g}iz. Par\c{c}alama \"{o}l\c{c}\"{u}m\"{u} modelin h\^{a}l ba\c{s}ar{\i}s{\i}n{\i} g\"{o}stermiyor.
+\sub{Ka\c{c} k\"{o}k \c{c}ifti gerekli?}
+\.{I}ki ba\u{g}{\i}ms{\i}z inceleyen yeterli say{\i}da \c{c}ifti uygun bulursa 240 \c{c}ift ve 14.400 bi\c{c}im se\c{c}ilecek. Ayn{\i} \c{c}ifte ait t\"{u}m bi\c{c}imler birlikte kalacak. 96 \c{c}ift e\u{g}itim, 24 \c{c}ift ayar se\c{c}imi, 120 \c{c}ift ba\u{g}{\i}ms{\i}z test i\c{c}in ayr{\i}lacak.
+
+{\tabstart\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrr@{}}
+\toprule
+\c{C}ift farklar{\i}n{\i}n standart sapmas{\i} & Gerekli test \c{c}ifti & 120 \c{c}iftle g\"{u}\c{c}\\
+\midrule
+0,25 & 79 & \%93,5\\
+\textbf{0,30} & \textbf{113} & \textbf{\%82,6}\\
+0,35 & 153 & \%70,0\\
+\bottomrule\end{tabular*}\par}
+{\small \.{I}ki y\"{o}nl\"{u} e\c{s}le\c{s}tirilmi\c{s} t testi, $\alpha=0{,}05$, hedef g\"{u}\c{c} \%80, fark 8 makro F1 puan{\i}. Pilot sapmas{\i} 0,294 ve yaln{\i}zca be\c{s} \c{c}ifte dayan{\i}yor. 5 puanl{\i}k fark i\c{c}in 0,30 sapmada g\"{u}\c{c} \%44,1.\par}
+\sub{Dan{\i}\c{s}manla karara ba\u{g}lanacak konular}
+\textbf{1.} Birincil \"{o}l\c{c}\"{u}t BERTurk'un ikinci katman{\i}ndaki ger\c{c}ek ve yapay k\"{o}k fark{\i} olsun mu? Sekiz puan bilimsel a\c{c}{\i}dan anlaml{\i} bir e\c{s}ik mi?
+
+\textbf{2.} T\"{u}rk dili uzman{\i} \c{c}oklu okumalar{\i}, t\"{u}remi\c{s} akraba k\"{o}kleri ve yapay s\"{o}zc\"{u}klerin do\u{g}all{\i}\u{g}{\i}n{\i} hangi \"{o}l\c{c}\"{u}tlerle de\u{g}erlendirsin?
+
+\textbf{3.} Ba\u{g}{\i}ms{\i}z incelemeden sonra protokol\"{u} ve ayr{\i}m{\i} nas{\i}l kay{\i}t alt{\i}na alal{\i}m? Testi a\c{c}madan \"{o}nce bu kararlar{\i} tarihli bir s\"{u}r\"{u}mde sabitlemeyi \"{o}neriyoruz.
+\foot{Karar bekleyen tasar{\i}m \hfill Y\"{o}ntem ve kaynaklar \quad docs/D015.md}
+\end{document}
