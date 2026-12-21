@@ -5,10 +5,42 @@ from unittest import TestCase, skipUnless
 
 from turkish_morphology.data.nominal import CASES
 from turkish_morphology.publication.inventory import forms, panel
-from turkish_morphology.publication.review import agreement, allocate, ballots
+from turkish_morphology.publication.crossfit import folds, trailing
+from turkish_morphology.publication.review import agreement, allocate, assignment, ballots, resolve
 
 
 class PublicationTests(TestCase):
+    def test_two_out_of_three(self):
+        ids = {str(i) for i in range(280)}
+        tasks = assignment(ids)
+        self.assertEqual({k:len(v) for k,v in tasks.items()}, {"Samet":186, "Halil":187, "Fatmanur":187})
+        self.assertEqual(Counter(p for group in tasks.values() for p in group), {p:2 for p in ids})
+        votes = {slot:dict.fromkeys(group,"accept") for slot,group in tasks.items()}
+        missing, unclear = list(tasks["Samet"])[:2]
+        del votes["Samet"][missing]
+        votes["Samet"][unclear] = "unsure"
+        result = resolve(ids, {"failed_families":[]}, votes, tasks)
+        self.assertEqual(Counter(result.values()), {"accepted":278, "missing":1, "unresolved":1})
+
+    def test_wrong_reviewer_or_unassigned_family(self):
+        tasks = assignment(["a","b","c"])
+        logs = [[dict(slot=name,reviewer=name,decision="accept",checked=True,reason="test",
+                      pair_id=p,digest="sha",utc="2026-01-01T00:00:00Z") for p in pairs]
+                for name,pairs in tasks.items()]
+        self.assertEqual(len(ballots(logs,"sha",set("abc"),tasks)), 3)
+        logs[0][0]["pair_id"] = (set("abc") - tasks["Samet"]).pop()
+        with self.assertRaises(ValueError):
+            ballots(logs,"sha",set("abc"),tasks)
+
+    def test_case_fold_membership_and_ending(self):
+        rows = [dict(pair_id=str(i),root_type="real") for i in range(36)]
+        split = folds(rows)
+        self.assertEqual(list(map(len,split)), [6]*6)
+        self.assertEqual(split, folds(list(reversed(rows))))
+        self.assertEqual(len(set().union(*split)),36)
+        self.assertEqual(trailing("evlerden"),["n","en","den","rden"])
+        self.assertEqual(trailing("iş"),["ş","iş"])
+
     def test_agreement_keeps_uncertainty(self):
         a = dict(x="accept", y="reject", z="unsure")
         b = dict(x="accept", y="unsure", z="unsure", extra="reject")

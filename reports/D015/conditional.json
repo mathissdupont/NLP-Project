@@ -1,0 +1,86 @@
+{
+  "draws": 10000,
+  "seed": 42,
+  "results": {
+    "char_ngram": {
+      "real_minus_nonce": {
+        "mean": -0.004593323343323348,
+        "low": -0.044470063115896456,
+        "high": 0.039855794282877596,
+        "positive": 8,
+        "negative": 12
+      },
+      "right_edge_minus_model_nonce": {
+        "mean": 0.1256592944092944,
+        "low": 0.08175309836768169,
+        "high": 0.17694778793737123,
+        "positive": 25,
+        "negative": 1
+      }
+    },
+    "suffix": {
+      "real_minus_nonce": {
+        "mean": 0.0,
+        "low": 0.0,
+        "high": 0.0,
+        "positive": 0,
+        "negative": 0
+      },
+      "right_edge_minus_model_nonce": {
+        "mean": 0.0,
+        "low": 0.0,
+        "high": 0.0,
+        "positive": 0,
+        "negative": 0
+      }
+    },
+    "berturk": {
+      "real_minus_nonce": {
+        "mean": 0.12381414881414882,
+        "low": 0.08638976571268235,
+        "high": 0.16396698980032312,
+        "positive": 30,
+        "negative": 1
+      },
+      "right_edge_minus_model_nonce": {
+        "mean": 0.09583472083472083,
+        "low": 0.060224807985224664,
+        "high": 0.13464279547612878,
+        "positive": 24,
+        "negative": 2
+      }
+    },
+    "mbert": {
+      "real_minus_nonce": {
+        "mean": 0.024373003539670212,
+        "low": -0.01658345127095126,
+        "high": 0.06593239900531568,
+        "positive": 11,
+        "negative": 11
+      },
+      "right_edge_minus_model_nonce": {
+        "mean": 0.06502741086074419,
+        "low": 0.028682293786460453,
+        "high": 0.10696279415029411,
+        "positive": 18,
+        "negative": 3
+      }
+    },
+    "xlmr": {
+      "real_minus_nonce": {
+        "mean": 0.06685767935767935,
+        "low": 0.026454748954748947,
+        "high": 0.12061652082485413,
+        "positive": 21,
+        "negative": 5
+      },
+      "right_edge_minus_model_nonce": {
+        "mean": 0.07799014257347589,
+        "low": 0.04103121993746993,
+        "high": 0.12459502303252301,
+        "positive": 22,
+        "negative": 2
+      }
+    }
+  }
+}

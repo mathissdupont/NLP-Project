@@ -1,6 +1,6 @@
 # Do Language Models Learn Turkish Morphology Compositionally or Lexically?
 
-[Publication study and matched pilot checks](docs/D015.md) · [Expanded pilot](docs/D014.md) · [Earlier inventory](docs/MATRIX.md)
+[IEEE paper](paper/ieee/main.pdf) · [Results and reproduction](paper/ieee/README.md) · [Team review](docs/EKIP.md) · [Expanded pilot](docs/D014.md)
 
 **A controlled, layer-wise probing study of Turkish morphological generalization in BERTurk, mBERT, and XLM-R.**
 

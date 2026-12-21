@@ -55,5 +55,8 @@ paper/*.out
 paper/*.run.xml
 paper/*.synctex.gz
 paper/main.pdf
+paper/ieee/*.log
+paper/ieee/*.out
+paper/ieee/*.aux
 presentation/Turkce-morfoloji.pdf
 presentation/Turkce-morfoloji.pptx

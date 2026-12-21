@@ -22,7 +22,17 @@ def material():
     return key, inventory, checks
 
 
-def forms(folder):
+TEAM = ("Samet", "Halil", "Fatmanur")
+
+
+def assignment(pairs):
+    # Rotate the omitted member across the inventory, independent of scores.
+    order = sorted(pairs, key=lambda p: digest("team-v1:" + p))
+    return {name: {p for i, p in enumerate(order) if i % 3 != j}
+            for j, name in enumerate(TEAM)}
+
+
+def forms(folder, team=False):
     key, pairs, checks = material()
     source = RAW / "tr_gb-ud-test.conllu"
     spec = next(s for s in read(SOURCE)["sources"] if s["source_id"] == "ud-tr-gb")
@@ -49,37 +59,42 @@ def forms(folder):
         items.append(dict(item, source_word=word, forms=examples))
     page = Path(__file__).with_name("review.html").read_text(encoding="utf8")
     folder.mkdir(exist_ok=False)
-    for slot in ("A", "B"):
-        body = json.dumps(sorted(items,key=lambda x:digest(slot+x["pair_id"])),
+    tasks = assignment(pairs) if team else {name: set(pairs) for name in ("A", "B")}
+    for slot, work in tasks.items():
+        subset = [x for x in items if x["pair_id"] in work]
+        body = json.dumps(sorted(subset,key=lambda x:digest(slot+x["pair_id"])),
                           ensure_ascii=False).replace("<",r"\u003c")
         html = page.replace("__KEY__",key).replace("__SLOT__",slot).replace("__ROWS__",body)
         with (folder/f"review-{slot}.html").open("x",encoding="utf8") as f:
             f.write(html)
 
 
-def ballots(logs, key, known):
+def ballots(logs, key, known, tasks=None):
+    if tasks is None:
+        tasks = {name: known for name in ("A", "B")}
     reviewers, result = set(), {}
     for entries in logs:
         if not entries:
             raise ValueError("Empty review")
         name = entries[0]["reviewer"].strip()
         slot = entries[0]["slot"]
-        if not name or turkish_lower(name) in reviewers or slot in result or slot not in ("A","B"):
+        if (not name or turkish_lower(name) in reviewers or slot in result or slot not in tasks
+                or (slot in TEAM and name != slot)):
             raise ValueError("Provide distinct reviewers and slots")
         reviewers.add(turkish_lower(name))
         votes = {}
         for row in entries:
             pair = row["pair_id"]
             if (row["digest"] != key or row["reviewer"] != name or row["slot"] != slot
-                    or pair not in known or pair in votes or not row["reason"].strip()
+                    or pair not in tasks[slot] or pair in votes or not row["reason"].strip()
                     or row["decision"] not in ("accept","reject","unsure")
                     or datetime.fromisoformat(row["utc"]).utcoffset() != timedelta(0)
                     or (row["decision"]=="accept" and row["checked"] is not True)):
                 raise ValueError("Invalid vote, changed reviewer or wrong inventory")
             votes[pair] = row["decision"]
         result[slot] = votes
-    if set(result) != {"A","B"}:
-        raise ValueError("Two independent reviews required")
+    if result.keys() != tasks.keys():
+        raise ValueError("One file per assigned reviewer required")
     return result
 
 
@@ -116,12 +131,13 @@ def agreement(votes):
                 kappa=(n*same-chance)/(n*n-chance) if n*n > chance else None)
 
 
-def compare(paths, output):
-    key, pairs, checks = material()
-    votes = ballots([load_jsonl(p) for p in paths], key, pairs)
+def resolve(pairs, checks, votes, tasks):
     outcomes = {}
     for pair in pairs:
-        sides = {v.get(pair) for v in votes.values()}
+        assigned = [votes[s].get(pair) for s, ids in tasks.items() if pair in ids]
+        if len(assigned) != 2:
+            raise ValueError("Expected exactly two reviewers")
+        sides = set(assigned)
         if pair in checks["failed_families"]:
             state = "alignment"
         elif None in sides:
@@ -133,14 +149,30 @@ def compare(paths, output):
         else:
             state = "unresolved"
         outcomes[pair] = state
+    return outcomes
+
+
+def compare(paths, output):
+    key, pairs, checks = material()
+    tasks = assignment(pairs) if len(paths) == 3 else {s: set(pairs) for s in ("A", "B")}
+    votes = ballots([load_jsonl(p) for p in paths], key, pairs, tasks)
+    outcomes = resolve(pairs, checks, votes, tasks)
+    if len(paths) == 3:
+        from itertools import combinations
+        stats = {a + "/" + b: agreement({"A": votes[a], "B": votes[b]})
+                 for a, b in combinations(TEAM, 2)}
+    else:
+        stats = agreement(votes)
     counts = Counter(outcomes.values())
     accepted = {p:pairs[p] for p,x in outcomes.items() if x=="accepted"}
     split = None
     if not counts["missing"] and not counts["unresolved"] and len(accepted)>=240:
         split = allocate(accepted, read(CONFIG))
     report = dict(digest=key, review_files=[sha256(p) for p in paths], counts=counts,
-                  agreement=agreement(votes), outcomes=outcomes, proposed_split=split, released=False,
-                  note="Pending protocol, derivation and independent review audit. No scoring.")
+                  agreement=stats, outcomes=outcomes, proposed_split=split, released=False,
+                  missing_by_reviewer={s: sorted(ids-votes[s].keys()) for s,ids in tasks.items()},
+                  unresolved=[p for p,state in outcomes.items() if state=="unresolved"],
+                  note="Allocation only. Original responses retained separately.")
     with output.open("x", encoding="utf8") as f:
         json.dump(report, f, indent=2)
 
@@ -149,11 +181,14 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     commands = parser.add_subparsers(dest="action",required=True)
     commands.add_parser("forms").add_argument("--folder", type=Path, default=POOL/"forms")
+    commands.add_parser("team").add_argument("--folder",type=Path,default=POOL/"team")
     cmd = commands.add_parser("compare")
-    cmd.add_argument("files", type=Path,nargs=2)
+    cmd.add_argument("files", type=Path,nargs="+")
     cmd.add_argument("--out",type=Path,required=True)
     args = parser.parse_args()
-    if args.action=="forms":
-        forms(args.folder)
+    if args.action in ("forms", "team"):
+        forms(args.folder, args.action == "team")
     else:
+        if len(args.files) not in (2,3):
+            parser.error("Provide both A/B files or all three team files")
         compare(args.files, args.out)

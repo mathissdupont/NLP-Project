@@ -9,10 +9,16 @@ header,footer{display:flex;align-items:center;gap:9px;flex-wrap:wrap}button{curs
 table{width:100%;border-collapse:collapse;background:white;white-space:nowrap}td,th{padding:7px;text-align:left;border-bottom:1px solid #d7dfd7}
 th,#save{background:#075c4d;color:white}section{overflow:auto}em,#msg{color:#98411e}tr.multi{background:#fff2db}
 details{margin:12px 0;padding:10px;background:#e4eee7}small{color:#38655a}#why{width:min(94%,600px)}
+main{border-top:1px solid #bbb;padding-top:10px;margin:16px auto}
+#count{margin-left:auto} progress{width:100%;accent-color:#075c4d}
+#reason{font-size:14px;color:#075c4d} button:focus-visible{outline:3px solid #e59154}
+tr:nth-child(5n) td{border-bottom:2px solid #659d90}
+@media(max-width:660px){body{font-size:14px;padding:12px}td,th{padding:6px 3px}td:nth-child(5),th:nth-child(5){display:none}#why{width:95%}h1{font-size:1.7rem}}
 </style>
 <header><b>D015 · FORM __SLOT__</b><input id="who" placeholder="İnceleyen kodu" aria-label="İnceleyen kodu">
 <button id="load">JSONL yükle</button><input id="file" type="file" hidden><button id="down">JSONL indir</button></header>
 <details open><summary>Kararı nasıl vereceğim?</summary>
+<p>Diğer kişinin yanıtına bakmadan çalış. İki sütundaki ekleri karşılaştır. Örneğin “ev-ler-imiz-den” çoğul, bizim ve ayrılma hâlinde. Yapay kökte de aynı özellikleri arıyoruz. Satır numarasıyla birlikte “12. satırda başka bir hâl de mümkün” gibi somut bir gerekçe yazabilirsin.</p>
 Her satırı kontrol et. Bu form, üretilmiş çözümlemeleri bir kök çifti olarak değerlendirir.
 <b>Kabul</b> için gerçek kök düzenli bir ad olmalı, yapay kök Türkçede okunabilmeli ve bildiğin bir sözcük veya ad olmamalı.
 İki kökün de tüm biçimleri ve ekleri doğru olmalı. Türemiş akrabayı, gerçek sözcük çakışmasını veya hatalı çekimi gerekçesiyle <b>reddet</b>.
@@ -22,22 +28,32 @@ Nom yalın, Acc belirtme, Dat yönelme, Loc bulunma, Abl ayrılma, Gen ilgi. PL 
 <small>Her oturumun sonunda JSONL indir. Kayıtlar yalnızca bu tarayıcıda tutulur. Dosyanı diğer inceleyenle birleştirme.</small></details>
 <header><button id="back">← Geri</button><label>Sıra <input id="num" type="number" min="1" style="width:65px"></label>
 <button id="next">İleri →</button><button id="missing">İlk eksik</button><b id="count"></b></header>
+<progress id="bar" value="0" max="1"></progress>
 <h1 id="name"></h1><div id="meta"></div>
 <p>Yapay kök ve 30 biçimi için UD Turkish GB, UD Turkish BOUN eğitim verisi ve Zemberek sözlüğünde tam eşleşme yok.
 Zeyrek yapay biçimlere okuma döndürmedi. Son sütun gerçek biçimin olası okuma sayısıdır.</p>
-<section><table><thead><tr><th>No</th><th>Gerçek</th><th>Yapay</th><th>Hâl</th><th>Ekler</th><th>Okuma</th></tr></thead><tbody id="list"></tbody></table></section>
+<section><table><thead><tr><th>No</th><th>Gerçek</th><th>Yapay</th><th>Hâl</th><th>Sayı · İyelik</th><th>Okuma</th></tr></thead><tbody id="list"></tbody></table></section>
 <h2>Çift kararı</h2>
 <label><input id="ok" type="checkbox"> Kaynağı, kökleri ve iki taraftaki 30’ar biçimi kontrol ettim.</label>
 <footer><select id="vote" aria-label="Karar"><option value="">Seç</option><option value="accept">Kabul</option><option value="reject">Ret</option><option value="unsure">Kararsız</option></select>
 <input id="why" placeholder="Gerekçe ve gerekiyorsa satır numarası" aria-label="Gerekçe">
-<button id="save">Kaydet ve ilerle</button></footer><p id="msg" role="status"></p>
+<button id="save">Kaydet ve ilerle</button></footer>
+<button type="button" hidden id="reason">Gerekçeye ekle · Kökler uygun, 30 satırdaki çekimler uyumlu.</button>
+<p id="msg" role="status"></p>
 <script>
 const rows=__ROWS__,digest='__KEY__',slot='__SLOT__',key=digest+slot,$=id=>document.getElementById(id);
 let current=0,answers=new Map(),previous=null;
+const named=!['A','B'].includes(slot);
+if(named)$('who').value=slot;
+const cases={Nom:'Yalın',Acc:'Belirtme',Dat:'Yönelme',Loc:'Bulunma',Abl:'Ayrılma',Gen:'İlgi'};
+const owners={POSS_1SG:'benim',POSS_1PL:'bizim',POSS_2PL:'sizin'};
+$('vote').onchange=()=>{$('reason').hidden=$('vote').value!=='accept';
+ if($('why').value==='Kökler uygun, 30 satırdaki çekimler uyumlu.')$('why').value=''};
+$('reason').onclick=()=>{if(!$('why').value)$('why').value='Kökler uygun, 30 satırdaki çekimler uyumlu.'};
 function parse(data){
  const m=new Map(),ids=new Set(rows.map(x=>x.pair_id));
  for(const a of data){
-  if(a.slot!==slot||a.digest!==digest||m.has(a.pair_id)||!ids.has(a.pair_id)||!a.reviewer.trim()||
+  if(a.slot!==slot||named&&a.reviewer!==slot||a.digest!==digest||m.has(a.pair_id)||!ids.has(a.pair_id)||!a.reviewer.trim()||
     a.reviewer!==data[0].reviewer||!a.reason.trim()||!['accept','reject','unsure'].includes(a.decision)||
     (a.decision==='accept'&&a.checked!==true)||!a.utc.endsWith('Z')||isNaN(Date.parse(a.utc)))throw Error();
   m.set(a.pair_id,a)
@@ -46,13 +62,17 @@ function parse(data){
 function show(i){
  current=(i+rows.length)%rows.length;const r=rows[current],v=answers.get(r.pair_id);
  $('num').value=current+1;$('num').max=rows.length;$('count').textContent=answers.size+' / '+rows.length+' kayıtlı';
+ $('bar').max=rows.length;$('bar').value=answers.size;
+ if(answers.size===rows.length)$('count').textContent+=' · Tamamlandı, JSONL indir';
  $('name').textContent=r.lemma+'  ·  '+r.nonce;
  $('meta').textContent=r.pair_id+'  ·  UD Turkish GB, cümle '+r.sentence+', sözcük '+r.token+'  ·  Kaynakta “'+r.source_word+'” → '+r.lemma+' (ad)  ·  '+r.stratum;
  $('list').replaceChildren();
  r.forms.forEach((a,i)=>{const tr=$('list').insertRow();if(a[4]>1)tr.className='multi';
- [i+1,...a].forEach(x=>tr.insertCell().textContent=x)});
+ const codes=a[3].split(' + '),owner=owners[codes.find(x=>x.startsWith('POSS'))]||'iyelik yok';
+ [i+1,a[0],a[1],cases[a[2]],(codes.includes('PL')?'Çoğul':'Tekil')+' · '+owner,a[4]].forEach(x=>tr.insertCell().textContent=x)});
  $('vote').value=v?.decision||'';$('ok').checked=v?.checked||false;$('why').value=v?.reason||'';
- $('who').readOnly=answers.size>0;if(answers.size)$('who').value=answers.values().next().value.reviewer;
+ $('reason').hidden=$('vote').value!=='accept';
+ $('who').readOnly=named||answers.size>0;if(answers.size)$('who').value=answers.values().next().value.reviewer;
  $('msg').textContent='';scrollTo(0,0)
 }
 function nextMissing(){const i=rows.findIndex(r=>!answers.has(r.pair_id));show(i<0?0:i)}

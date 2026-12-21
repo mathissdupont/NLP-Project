@@ -20,7 +20,8 @@ def majority(labels, train_y):
     return max(labels, key=lambda label: counts[label])
 
 
-def select_classifier(train_x, train_y, dev_x, dev_y, labels, settings, seed, *, character):
+def select_classifier(train_x, train_y, dev_x, dev_y, labels, settings, seed, *,
+                      character, character_analyzer="char"):
     """Choose the smallest C attaining the best dev macro-F1. Never refit on dev."""
     if set(train_y) != set(labels) or set(dev_y) != set(labels):
         raise ValueError("Incomplete training or real development support")
@@ -29,8 +30,9 @@ def select_classifier(train_x, train_y, dev_x, dev_y, labels, settings, seed, *,
     for c in sorted(settings["regularization_c"]):
         if character:
             transform = TfidfVectorizer(
-                analyzer="char", lowercase=False,
-                ngram_range=tuple(settings.get("char_ngram_range", [1, 4])),
+                analyzer=character_analyzer, lowercase=False,
+                ngram_range=(1, 1) if callable(character_analyzer) else
+                tuple(settings.get("char_ngram_range", [1, 4])),
             )
         else:
             transform = StandardScaler()
