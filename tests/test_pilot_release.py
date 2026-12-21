@@ -1,6 +1,7 @@
 """Synthetic decisions only. No votes for real candidates are created by these tests."""
 
 from argparse import Namespace
+from collections import Counter
 from copy import deepcopy
 import json
 from pathlib import Path
@@ -8,7 +9,7 @@ from tempfile import TemporaryDirectory
 import unittest
 
 from test_pilot_support import examples
-from turkish_morphology.data.pilot_release import partition, run
+from turkish_morphology.data.pilot_release import exploratory_subset, partition, run
 from turkish_morphology.data.review import compare
 from turkish_morphology.data.validation import validate_records, load_jsonl
 from turkish_morphology.experiments import sha256
@@ -54,6 +55,25 @@ class ReviewTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "independent"):
             compare(self.rows, "fixture", self.first, [dict(v, slot="A") for v in self.second])
 
+    def test_three_reviewers_and_no_majority_override(self):
+        third = deepcopy(decisions(self.rows, "fixture-c"))
+        def compare_all():
+            return compare(self.rows, "fixture", self.first, self.second, third)
+
+        data, _ = partition(self.rows, compare_all(), self.sources, seed=13, dev=1, test=1)
+        self.assertEqual(data[0]["reviewers"], ["fixture-a", "fixture-b", "fixture-c"])
+        third[0]["decision"] = "reject"
+        third[1]["features"]["Case"] = "Nom"
+        third.pop()
+        report = compare_all()
+        self.assertEqual(set(report["pending"].values()),
+                         {"missing", "disagreement", "analysis_mismatch"})
+        with self.assertRaisesRegex(ValueError, "unresolved"):
+            partition(self.rows, report, self.sources, seed=13, dev=1, test=1)
+        with self.assertRaisesRegex(ValueError, "distinct"):
+            compare(self.rows, "fixture", self.first, self.second,
+                    [dict(v, reviewer_id="FIXTURE-B") for v in third])
+
     def test_novel_bundle_cannot_enter_dev_or_test_even_when_labels_are_supported(self):
         from turkish_morphology.data.pilot_support import eligible_partitions
         # Only p0 has plural nominatives, while all families support plural and nominative.
@@ -77,6 +97,24 @@ class ReviewTests(unittest.TestCase):
                          {"missing", "unsure", "disagreement", "analysis_mismatch"})
         with self.assertRaisesRegex(ValueError, "unresolved"):
             self.split()
+
+    def test_exploration_keeps_original_pending_and_defers_the_partner(self):
+        third = decisions(self.rows, "fixture-c")
+        third[0]["decision"] = "unsure"
+        logs = [self.first, self.second, third]
+        report = compare(self.rows, "fixture", *logs)
+        before = deepcopy((report, logs))
+        kept, subset, omitted = exploratory_subset(self.rows, "fixture", logs, report)
+        self.assertEqual(omitted[self.rows[0]["id"]], "disagreement")
+        self.assertEqual(Counter(omitted.values()), {"paired exclusion": 1, "disagreement": 1})
+        self.assertEqual(len(kept), len(self.rows) - 2)
+        self.assertEqual(subset["counts"], {"accept": len(kept)})
+        self.assertEqual((report, logs), before)
+        with self.assertRaisesRegex(ValueError, "unresolved"):
+            partition(self.rows, report, self.sources, seed=42, dev=1, test=1)
+        for invalid in (logs[:2], [self.first, self.second, third[:-1]]):
+            with self.assertRaisesRegex(ValueError, "three complete"):
+                exploratory_subset(self.rows, "fixture", invalid, compare(self.rows, "fixture", *invalid))
 
     def test_consensus_rejection_is_symmetric_and_input_stays_pending(self):
         self.first[0]["decision"] = self.second[0]["decision"] = "reject"
@@ -119,7 +157,7 @@ class PilotWorkflowTests(unittest.TestCase):
             source.update(title="fixture", location="local", version="test", license="test",
                           redistribution="test", role="synthetic", approved_for_research=True)
         fixture.registry.write_text(json.dumps(registry))
-        args = Namespace(action="forms", pilot=base / "pending", raw=base, config=fixture.config,
+        args = Namespace(action="forms", reviewers=2, pilot=base / "pending", raw=base, config=fixture.config,
                          sources=fixture.registry, output=base / "forms", dev_pairs=2, test_pairs=2,
                          protocol_ref="synthetic-only", seed=13, logs=[base / "a", base / "b"])
         manifest = build(args.config, args.sources, corpus, dictionary, args.pilot)
@@ -128,6 +166,27 @@ class PilotWorkflowTests(unittest.TestCase):
         html = (args.output / "review-A.html").read_text(encoding="utf-8")
         self.assertNotIn('"root_type":', html)
         self.assertNotIn('"decision": "accept"', html)
+        def embedded(name):
+            line = next(line for line in html.splitlines() if line.startswith(f"const {name}="))
+            return json.loads(line.split("=", 1)[1].removesuffix(";"))
+
+        self.assertEqual(embedded("rows"), load_jsonl(args.pilot / "review-template.jsonl"))
+        pairs = embedded("evidence")
+        for item in load_jsonl(args.pilot / "inventory.jsonl"):
+            pair = pairs[item["pair_id"]]
+            self.assertEqual(pair["lemma"], item["lemma"])
+            self.assertEqual(pair["form"], item["lemma"])  # Fixture source uses bare nouns.
+            self.assertEqual(pair["nonce"], item["nonce"])
+            self.assertEqual(pair["sentence"], item["sentence_id"])
+            self.assertEqual(pair["token"], item["token_id"])
+            self.assertTrue(pair["attempts"])
+            self.assertIn("ambiguous", pair["excluded"])
+        for check in load_jsonl(args.pilot / "screening.jsonl"):
+            actual = pairs[check["pair_id"]]["checks"][check["example_id"] or "root"]
+            self.assertEqual(actual["query"], check["query"])
+            self.assertEqual(actual[check["source_id"]], check["hits"])
+        self.assertNotIn('"bundle":', html)
+        self.assertIn('id="proof" hidden', html)
         rows = load_jsonl(args.pilot / "candidates.jsonl")
         for path in args.logs:
             votes = decisions(rows, "fixture-" + path.name, result["candidate_sha256"])
