@@ -9,6 +9,8 @@ Planned ownership is in [TEAM_PLAN.md](TEAM_PLAN.md). Record completed work here
 | 2026-12-17 | Codex assisting Fatmanur's work package | Frozen all-layer extraction, alignment, pooling, checked caches and pilot export; real BERTurk fixture audit; encoder/tokenization literature and methods draft | [Handoff and validation](FATMANUR_HANDOFF.md), [extractor](../src/turkish_morphology/representations/README.md), [source notes](LITERATURE_REVIEW.md#encoder-and-tokenization-review-15) | Samet's review pending; no data approval or research experiment claimed |
 | 2026-12-20 | Codex assisting Samet | Three-reviewer forms, evidence and keyboard controls, pending expansion and exploratory consensus subset | [Review workflow](PILOT_REVIEW.md), [extension](PILOT_EXTENSION.md), D012 | Team cross-review pending |
 | 2026-12-21 | Codex assisting Samet | Verified inventory replay and implemented the exploratory three-encoder runner with a common evaluation set | [Run instructions](MATRIX.md), D013 | Team review pending |
+| 2026-12-21 | Team review reported by Samet | Joint decision on all 50 reference resolutions, both disputed stems and the expanded inventory | Private joint record, [D014](D014.md) | Individual exports cover the first 328 |
+| 2026-12-21 | Codex assisting Samet | Expanded run, uncertainty, controls, independent candidate packet, paper and Turkish presentation | [D014](D014.md), manuscript and slide sources | Independent rerun and scientific cross-review pending |
 
 Useful categories include conceptualization, methodology, data curation, software, validation, formal analysis, visualization, writing, and review. Record joint work explicitly. Use actual work rather than assigned tasks when discussing manuscript authorship and order.
 
