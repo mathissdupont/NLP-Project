@@ -1,0 +1,22 @@
+{
+  "inventory": "pilot-extension-v1",
+  "release": false,
+  "records": 1632,
+  "unique_surfaces": 1632,
+  "pairs": 36,
+  "root_types": {
+    "real": 816,
+    "nonce": 816
+  },
+  "status": {
+    "accept": 278,
+    "disagreement": 24,
+    "analysis_mismatch": 26,
+    "pending": 1176,
+    "held": 128
+  },
+  "pool_sha256": "a20348118488eebbbbc63d77594f87c9b0f9cee9d4f872b4f8366fda170f4794",
+  "index_sha256": "5459f75a9f517dfab469e4291690d536240c56f74d02a9486b3f928738d1fe9b",
+  "registered_utc": "2026-12-21T14:44:12.327839+00:00",
+  "review_scope": "Team review of the expanded pool reported by Samet. Individual exports cover only the original 328. This is an inventory, not a data release."
+}

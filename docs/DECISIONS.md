@@ -106,3 +106,16 @@ items. This integration run cannot settle the main research question.
 
 The team protocol decision, disputed forms and extension release remain
 open. The strict freeze command continues to require resolved reviews.
+
+## D013 · 2026-12-21 · Pilot inventory and exploratory model comparison
+
+Record the team's reported pool review separately from per-row evidence.
+The [receipt](../data/pilot-extension-v1.receipt.json) identifies the replayed
+1,632-row inventory. All rows remain unassigned. Preserve raw votes and hold
+flags. Exclude attempted pilot families from later main-test selection.
+
+Extend the D012 procedure to mBERT and XLM-R on the same existing split.
+Intersect eligible paired IDs across the three tokenizers before any fitting.
+Apply D012 selection per model and task, with both baselines on that same
+intersection. Prior BERTurk test results are known. This is exploratory.
+See the [run instructions](MATRIX.md). Formal protocol approval is outstanding.
