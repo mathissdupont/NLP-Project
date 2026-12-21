@@ -1,5 +1,7 @@
 # 280 kök çiftinin ekip incelemesi
 
+**Arşiv.** Güncel ekip dağılımı için [kısa inceleme](KISA.md) kullanılıyor. Buradaki tam inceleme dosyaları ayrı tutulur.
+
 Yeni havuzda toplam 16.800 biçim var. Her satırda gerçek ve yapay sözcüğün karşılıklı çekimi gösteriliyor. 30 satır için tek bir çift kararı veriliyor. Her çift iki farklı kişiye atanmış durumda. Atamalar model başarısına dayanmıyor. Üç kişilik bu dağılım önceki iki tam formun yerini alıyor. Eski A ve B dosyalarını karıştırmayın.
 
 | İnceleyen | Açılacak dosya | Çift | Geri verilecek dosya |
