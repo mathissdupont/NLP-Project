@@ -1,5 +1,7 @@
 # D015 kısa inceleme
 
+**İlk tur tamamlandı.** Üç dosyada 186 karar ve 93 kart doğrulandı. 72 kartta ortak kabul, 21 kartta görüş ayrılığı var. [Ayrı keşifsel çalışmada](../paper/expanded/README.md) görüş ayrılığı olan 21 kök çifti kullanılmadı. İlk oylar, tam inceleme kuralları ve bekleyen aday etiketleri korundu.
+
 Güncel dağıtım **D015-short-v1**. Eski tam inceleme formlarını ve çıktıları ayrı saklayın. Kısa formda karar yalnız ekranda gösterilen satırlar ve kök çifti hakkında verilir. Kısa incelemenin veri kapsamı eski tam inceleme protokolünden farklıdır.
 
 | Kişi | Dosya | Kart | Karşılaştırılan satır |

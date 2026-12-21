@@ -1,10 +1,10 @@
 # Do Language Models Learn Turkish Morphology Compositionally or Lexically?
 
-[IEEE paper](paper/ieee/main.pdf) · [Results and reproduction](paper/ieee/README.md) · [Short team review](docs/KISA.md) · [Expanded pilot](docs/D014.md)
+[Expanded IEEE paper](paper/expanded/main.pdf) · [Results and reproduction](paper/expanded/README.md) · [Earlier IEEE pilot](paper/ieee/main.pdf) · [Short team review](docs/KISA.md)
 
 **A controlled, layer-wise probing study of Turkish morphological generalization in BERTurk, mBERT, and XLM-R.**
 
-**Status** · Expanded exploratory pilot completed · Independent evaluation pending
+**Status** · Pilot and 240-pair exploratory follow-up completed · Human review covers a sample only
 
 **Repository:** [mathissdupont/NLP-Project](https://github.com/mathissdupont/NLP-Project)
 
@@ -12,7 +12,9 @@
 
 This project investigates whether morphological information in pretrained Transformer encoders transfers from real Turkish words to novel, linguistically plausible word forms. We compare representations of real and artificial (*nonce*) roots, probe individual model layers, and test generalization under controlled data splits.
 
-The [course manuscript](paper/main.tex) reports 1,632 forms from 36 paired families. In the five-family pilot test the character baseline led on three of five nonce tasks. All three encoders exceeded it on case. The test reuses two previously examined families. Independent family review and team cross-checks remain open.
+The [course manuscript](paper/main.tex) reports 1,632 forms from 36 paired families. In the five-family pilot test the all-position character baseline led on three of five nonce tasks. All three encoders exceeded it on case. The test reuses two previously examined families.
+
+The [expanded analysis](reports/D015/exploratory.json) evaluates 14,400 additional forms from 240 pairs. The final letter and bigram alone reached .986 macro-F1 on 3,600 held-out nonce nouns. The final bigram was identical in 3,547 of the 3,600 matched items. This is an exploratory result on generated forms with targeted human review.
 
 **Navigate:** [Motivation](#motivation) · [Research questions](#research-questions) · [Experimental design](#experimental-design) · [Evaluation](#evaluation-and-interpretation) · [Roadmap](#roadmap) · [References](#references) · [Team](#team)
 

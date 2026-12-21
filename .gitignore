@@ -58,5 +58,8 @@ paper/main.pdf
 paper/ieee/*.log
 paper/ieee/*.out
 paper/ieee/*.aux
+paper/expanded/*.log
+paper/expanded/*.aux
+paper/expanded/*.out
 presentation/Turkce-morfoloji.pdf
 presentation/Turkce-morfoloji.pptx
