@@ -6,3 +6,6 @@
 *.jsonl text eol=lf
 *.tex text eol=lf
 *.bib text eol=lf
+*.pdf binary
+*.pptx binary
+*.csv text eol=lf
