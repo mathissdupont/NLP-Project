@@ -1,10 +1,10 @@
 # Do Language Models Learn Turkish Morphology Compositionally or Lexically?
 
-[Expanded pilot, results and reproduction](docs/D014.md) · [Earlier pilot and local inventory](docs/MATRIX.md)
+[IEEE manuscript](paper/verified/main.pdf) · [Türkçe özet ve kaynakça](paper/verified/Turkce-Denetim.pdf) · [Sunum PDF](presentation/D016-Sunum.pdf) · [PowerPoint](presentation/D016-Sunum.pptx) · [Results, reproduction and team checks](reports/D016/README.md)
 
 **A controlled, layer-wise probing study of Turkish morphological generalization in BERTurk, mBERT, and XLM-R.**
 
-**Status** · Expanded exploratory pilot completed · Independent evaluation pending
+**Status** · Pilot, 240-pair follow-up and BOUN test evaluation completed · Human review covers a sample only
 
 **Repository:** [mathissdupont/NLP-Project](https://github.com/mathissdupont/NLP-Project)
 
@@ -12,7 +12,11 @@
 
 This project investigates whether morphological information in pretrained Transformer encoders transfers from real Turkish words to novel, linguistically plausible word forms. We compare representations of real and artificial (*nonce*) roots, probe individual model layers, and test generalization under controlled data splits.
 
-The [course manuscript](paper/main.tex) reports 1,632 forms from 36 paired families. In the five-family pilot test the character baseline led on three of five nonce tasks. All three encoders exceeded it on case. The test reuses two previously examined families. Independent family review and team cross-checks remain open.
+The [course manuscript](paper/main.tex) reports 1,632 forms from 36 paired families. In the five-family pilot test the all-position character baseline led on three of five nonce tasks. All three encoders exceeded it on case. The test reuses two previously examined families.
+
+The [expanded analysis](reports/D015/exploratory.json) evaluates 14,400 additional forms from 240 pairs. The final letter and bigram alone reached .986 macro-F1 on 3,600 held-out nonce nouns. The final bigram was identical in 3,547 of the 3,600 matched items. This is an exploratory result on generated forms with targeted human review.
+
+On the [held-out corpus comparison](reports/D016/results.json), mean-pooled BERTurk reached .888 macro-F1 and the two-character baseline .783 on 3,736 noun tokens. A separate equal-ending diagnostic measures accuracy on a label-conditioned subset. The paper and accompanying results await independent cross-review.
 
 **Navigate:** [Motivation](#motivation) · [Research questions](#research-questions) · [Experimental design](#experimental-design) · [Evaluation](#evaluation-and-interpretation) · [Roadmap](#roadmap) · [References](#references) · [Team](#team)
 
@@ -234,9 +238,10 @@ NLP-Project/
 │   └── evaluation/     # Metrics/statistics work package
 ├── tests/              # Leakage and reproducibility regression checks
 ├── requirements/       # Tested foundation environment record
-├── notebooks/          # Exploratory analyses
-├── results/            # Metrics, figures, and experiment manifests
-└── paper/              # Course manuscript and BibTeX
+├── results/            # Local run outputs and experiment manifests
+├── reports/            # Aggregate results and reproduction instructions
+├── presentation/       # D016 slides and build scripts
+└── paper/              # Current article in verified/ and historical sources
 ```
 
 The foundation uses Python and JSON Schema validation. The intended model stack is PyTorch, Hugging Face Transformers, scikit-learn, and standard data-analysis libraries. Model-stack versions will be locked after a successful hardware-specific pilot; the foundation environment record does not imply that model extraction has been tested.

@@ -1,0 +1,142 @@
+{
+  "selected_c": 1.0,
+  "nonce": {
+    "n": 3600,
+    "support": {
+      "Nom": 600,
+      "Acc": 600,
+      "Dat": 600,
+      "Loc": 600,
+      "Abl": 600,
+      "Gen": 600
+    },
+    "distinct": 95,
+    "multi_case": 22,
+    "tokens_multi_case": 2291,
+    "errors": 50,
+    "macro_f1": 0.9859186434713059
+  },
+  "real": {
+    "n": 3600,
+    "support": {
+      "Nom": 600,
+      "Acc": 600,
+      "Dat": 600,
+      "Loc": 600,
+      "Abl": 600,
+      "Gen": 600
+    },
+    "distinct": 93,
+    "multi_case": 19,
+    "tokens_multi_case": 1717,
+    "errors": 62,
+    "macro_f1": 0.9824736273162914
+  },
+  "shared": 3547,
+  "panel": {
+    "n": 2880,
+    "support": {
+      "Nom": 480,
+      "Acc": 480,
+      "Dat": 480,
+      "Loc": 480,
+      "Abl": 480,
+      "Gen": 480
+    },
+    "distinct": 29,
+    "multi_case": 0,
+    "tokens_multi_case": 0,
+    "errors": 0,
+    "macro_f1": 1.0
+  },
+  "bare": {
+    "n": 120,
+    "support": {
+      "Nom": 120
+    },
+    "distinct": 74,
+    "multi_case": 0,
+    "tokens_multi_case": 0,
+    "errors": 46,
+    "macro_f1": null
+  },
+  "affixed": {
+    "n": 3480,
+    "support": {
+      "Nom": 480,
+      "Acc": 600,
+      "Dat": 600,
+      "Loc": 600,
+      "Abl": 600,
+      "Gen": 600
+    },
+    "distinct": 49,
+    "multi_case": 0,
+    "tokens_multi_case": 0,
+    "errors": 4,
+    "macro_f1": 0.9987510234668813
+  },
+  "unpossessed": {
+    "Nom": 120,
+    "Dat": 120,
+    "Loc": 120,
+    "Abl": 120
+  },
+  "end2_minus_mbert_last_family": {
+    "n": 120,
+    "mean": 0.004660439868773208,
+    "conditional_t95": [
+      -4.2850969707649775e-05,
+      0.009363730707254065
+    ]
+  },
+  "boun_dev_sha256": "b3531bb26337b3ef258796e6948d2c3469e71704613b9373cd87f341409e2d8d",
+  "boun_dev": {
+    "n": 3533,
+    "support": {
+      "Acc": 304,
+      "Abl": 141,
+      "Dat": 356,
+      "Gen": 319,
+      "Nom": 2021,
+      "Loc": 392
+    },
+    "distinct": 268,
+    "multi_case": 66,
+    "tokens_multi_case": 2229,
+    "errors": 850,
+    "macro_f1": 0.7798702295084251
+  },
+  "boun_alphabetic": {
+    "n": 3502,
+    "support": {
+      "Acc": 297,
+      "Abl": 139,
+      "Dat": 353,
+      "Gen": 314,
+      "Nom": 2012,
+      "Loc": 387
+    },
+    "distinct": 264,
+    "multi_case": 66,
+    "tokens_multi_case": 2207,
+    "errors": 846,
+    "macro_f1": 0.7783275433153481
+  },
+  "boun_dev_without_train_dev_lemmas": {
+    "n": 3402,
+    "support": {
+      "Acc": 295,
+      "Abl": 136,
+      "Dat": 336,
+      "Gen": 306,
+      "Nom": 1950,
+      "Loc": 379
+    },
+    "distinct": 266,
+    "multi_case": 65,
+    "tokens_multi_case": 2145,
+    "errors": 830,
+    "macro_f1": 0.7767974481320717
+  }
+}

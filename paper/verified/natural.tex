@@ -1,0 +1,54 @@
+\section{An exploratory check on corpus nouns}
+After inspecting the generated results we applied the same fitted
+classifiers to the development partition of UD Turkish BOUN~\cite{boun,enhancements}.
+We kept integer-indexed NOUN tokens annotated with one of our six
+cases. Each observation is a syntactic word as segmented by UD.
+We preserved case and repeated tokens, giving the classifier only
+the surface form. We used no BOUN labels to fit or tune the models.
+We first evaluated the two-character classifier on all 3,533 eligible
+tokens (.780 macro-F1). For a common comparison we excluded 31
+nonalphabetic forms. All three tokenizers fully covered the remaining
+3,502 tokens. We also excluded occurrences whose lemma exactly
+matched a real training or development root in the balanced study,
+leaving 3,371 tokens in a sensitivity analysis.
+
+\begin{table}[!t]
+\caption{Case macro-F1 on isolated corpus tokens. The last column
+excludes matching training and development lemmas.}
+\label{tab:natural}
+\centering\footnotesize
+\begin{tabular}{@{}llrr@{}}
+\toprule
+Features & Pooling & Common (3,502) & Filtered (3,371)\\
+\midrule
+All positions, 1--4 & --- & .570 & .563\\
+Right edge, 1--2 & --- & .778 & .775\\
+Right edge, 1--4 & --- & .785 & .779\\
+BERTurk & Mean & \textbf{.889} & \textbf{.887}\\
+BERTurk & Last & .879 & .876\\
+mBERT & Mean & .739 & .735\\
+mBERT & Last & .813 & .809\\
+XLM-R & Mean & .783 & .777\\
+XLM-R & Last & .808 & .804\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:natural} shows a change in ranking. On generated nonce
+nouns the ending classifier scored .986 and mean-pooled BERTurk
+scored .917. On corpus nouns mean-pooled BERTurk led by .111.
+On generated real nouns it already held a smaller lead (.992 versus
+.982). The corpus includes 2,012 nominatives and 139 ablatives among
+3,502 tokens. Of 264 distinct final bigrams, 66 occur with multiple
+cases. For example, \textit{insan} (person, nominative) and
+\textit{masadan} (from the table, ablative) share \textit{an}.
+Any deterministic ending-only rule of width two must give them the
+same label.
+
+Lexical familiarity, ambiguity, case frequencies, token repetition,
+and the inventory of possessive forms vary together. The contrast
+describes transfer under this shift. It cannot isolate a cause or
+establish how the encoders use context. We therefore reserved the BOUN test
+partition for a separate comparison.
+
+\input{test}

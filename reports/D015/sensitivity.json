@@ -1,0 +1,143 @@
+{
+  "pilot": {
+    "run": "20261221T150517354489Z-24a78dd6",
+    "n": 5,
+    "family_gaps": [
+      {
+        "pair": "pilot-009",
+        "n": 56,
+        "real": 1.0,
+        "nonce": 0.9234126984126984,
+        "gap": 0.07658730158730165
+      },
+      {
+        "pair": "pilot-010",
+        "n": 44,
+        "real": 1.0,
+        "nonce": 0.9296344178697119,
+        "gap": 0.0703655821302881
+      },
+      {
+        "pair": "pilot-020",
+        "n": 8,
+        "real": 1.0,
+        "nonce": 1.0,
+        "gap": 0.0
+      },
+      {
+        "pair": "pilot-024",
+        "n": 13,
+        "real": 1.0,
+        "nonce": 0.3111111111111111,
+        "gap": 0.6888888888888889
+      },
+      {
+        "pair": "pilot-029",
+        "n": 12,
+        "real": 0.9111111111111111,
+        "nonce": 0.9111111111111111,
+        "gap": 0.0
+      }
+    ],
+    "mean": 0.16716835452129572,
+    "sd": 0.2939636616066425,
+    "matched_20": [
+      {
+        "model": "char_ngram",
+        "layer": null,
+        "familiar": 0.692857142857143,
+        "novel_fixed": 0.8449735449735449,
+        "novel_reselected": 0.8449735449735449
+      },
+      {
+        "model": "berturk",
+        "layer": 2,
+        "familiar": 0.9243386243386243,
+        "novel_fixed": 0.9058201058201059,
+        "novel_reselected": 0.7325396825396826
+      },
+      {
+        "model": "mbert",
+        "layer": 5,
+        "familiar": 0.8333333333333334,
+        "novel_fixed": 0.8231481481481482,
+        "novel_reselected": 0.648989898989899
+      },
+      {
+        "model": "xlmr",
+        "layer": 1,
+        "familiar": 0.8222222222222223,
+        "novel_fixed": 0.6666666666666666,
+        "novel_reselected": 0.7261904761904762
+      }
+    ]
+  },
+  "definition": "Paired family macro-F1, real minus nonce, BERTurk case layer 2",
+  "planned": {
+    "train": 96,
+    "dev": 24,
+    "test": 120
+  },
+  "alpha": 0.05,
+  "effect": 0.08,
+  "target": 0.8,
+  "planning_sd": 0.3,
+  "sensitivity": [
+    {
+      "sd": 0.15,
+      "pairs_required": 30,
+      "power_at_target": 0.9999371487283193,
+      "pairs_for_five_points": 73,
+      "detectable": 0.03867530886663108,
+      "power_at_five_points": 0.9517331180272502
+    },
+    {
+      "sd": 0.2,
+      "pairs_required": 52,
+      "power_at_target": 0.9914881794089893,
+      "pairs_for_five_points": 128,
+      "detectable": 0.051567078488841435,
+      "power_at_five_points": 0.7753223309977348
+    },
+    {
+      "sd": 0.25,
+      "pairs_required": 79,
+      "power_at_target": 0.9353707360719553,
+      "pairs_for_five_points": 199,
+      "detectable": 0.06445884811105179,
+      "power_at_five_points": 0.5844409144364305
+    },
+    {
+      "sd": 0.2939636616066425,
+      "pairs_required": 108,
+      "power_at_target": 0.8406339976765459,
+      "pairs_for_five_points": 274,
+      "detectable": 0.07579423605468479,
+      "power_at_five_points": 0.45557087129549817
+    },
+    {
+      "sd": 0.3,
+      "pairs_required": 113,
+      "power_at_target": 0.8257679405203355,
+      "pairs_for_five_points": 285,
+      "detectable": 0.07735061773326216,
+      "power_at_five_points": 0.44087341248382017
+    },
+    {
+      "sd": 0.35,
+      "pairs_required": 153,
+      "power_at_target": 0.6997468112797127,
+      "pairs_for_five_points": 387,
+      "detectable": 0.0902423873554725,
+      "power_at_five_points": 0.3419812037911781
+    },
+    {
+      "sd": 0.4,
+      "pairs_required": 199,
+      "power_at_target": 0.5844409144364304,
+      "pairs_for_five_points": 505,
+      "detectable": 0.10313415697768287,
+      "power_at_five_points": 0.27414037119041373
+    }
+  ]
+}

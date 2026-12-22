@@ -1,0 +1,33 @@
+{
+  "mode": "D015-short-v1",
+  "digest": "5fbe450df028e0f64eee404bdcd443fdfd913290bc0192311c049c461a350b3e",
+  "total_forms": 16800,
+  "flagged_pairs": 69,
+  "flagged_rows": 108,
+  "flag_counts": {
+    "ending": 4,
+    "case": 76,
+    "name": 6,
+    "similar": 29,
+    "cluster": 1
+  },
+  "sample_pairs": 24,
+  "selected_pairs": 93,
+  "selected_rows": 132,
+  "automatic_only_pairs": 187,
+  "automatic_only_forms": 16536,
+  "workloads": {
+    "Samet": {
+      "cards": 62,
+      "rows": 86
+    },
+    "Halil": {
+      "cards": 62,
+      "rows": 89
+    },
+    "Fatmanur": {
+      "cards": 62,
+      "rows": 89
+    }
+  }
+}

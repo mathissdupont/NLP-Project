@@ -1,0 +1,130 @@
+{
+  "manifest": {
+    "scope": "candidate-only",
+    "release": false,
+    "version": "matched-case-02",
+    "pairs": 280,
+    "rows": 16800,
+    "distinct_surfaces": 16800,
+    "config_sha256": "4ed3f2db20cfd7b4dc122fede6e893f567e0f98e0b1fe90bd18d2a6f8f0a003f",
+    "registry_sha256": "bb41d4435195095de097e44d84528fc5710a13ded1a4ebb389e2a4d7ec086461",
+    "d014_split": "faf6b98c983bf6c0449253745b8f334014f598001178716053063c77aafee4b2",
+    "earlier_packet": "449531be61db2dadb7abf28f3ac40ac65ba67f2daa75ec791489a71f205b4020",
+    "source_nouns": 953,
+    "eligible_before_pairing": 436,
+    "prior_roots_reserved": 121,
+    "frequency": {
+      "5+": 145,
+      "1-4": 105,
+      "0": 30
+    },
+    "strata": {
+      "ou-vowel": 19,
+      "a\u0131-other": 39,
+      "a\u0131-voiceless": 15,
+      "ei-voiceless": 16,
+      "ou-other": 31,
+      "ei-vowel": 51,
+      "a\u0131-vowel": 51,
+      "\u00f6\u00fc-other": 13,
+      "ei-other": 41,
+      "ou-voiceless": 2,
+      "\u00f6\u00fc-vowel": 2
+    },
+    "panel": {
+      "A": 12,
+      "B": 12,
+      "N": 6
+    },
+    "nonce_form_lookups": 25200,
+    "attempts": 1416,
+    "zeyrek": "0.1.3",
+    "files": {
+      "candidates.jsonl": "ec325b215c457685b8f8981893c02c21f3c7b4026dc9f9897620fafbf654dee6",
+      "inventory.jsonl": "dcaf4984cd6cc41774aa140686c1921e7e76832149772292eb6a0c4f9acdfded",
+      "attempts.jsonl": "9d0d6462a1ebf2fb772a7f76de56a3d9c92020580ad60e15e1a205bcfa2ea3e4",
+      "screening.jsonl": "694dba1ebef629282d4fc1a7d415548dd106a19454cabc12014c0974b3bc223d",
+      "rejected.jsonl": "7b1bd587b9256a5cbc780104e354c287a8751f6317a5e9d9263be83270d0519d"
+    },
+    "code": "09f63d720ef3c13470fe4c97ace6425f42fe36e866a0094632e0fea8bc1094e7"
+  },
+  "tokenization": {
+    "scores_produced": false,
+    "inventory": "ec325b215c457685b8f8981893c02c21f3c7b4026dc9f9897620fafbf654dee6",
+    "transformers": "5.27.1",
+    "tokenizers": "0.23.3",
+    "stats": [
+      {
+        "model": "berturk",
+        "side": "real",
+        "n": 8400,
+        "mean": 2.419404761904762,
+        "max": 6,
+        "root_boundary_crossings": 3205,
+        "revision": "b6e1de16c983e0f2c70664591ea3f22810072608"
+      },
+      {
+        "model": "berturk",
+        "side": "nonce",
+        "n": 8400,
+        "mean": 3.640357142857143,
+        "max": 7,
+        "root_boundary_crossings": 4953,
+        "revision": "b6e1de16c983e0f2c70664591ea3f22810072608"
+      },
+      {
+        "model": "mbert",
+        "side": "real",
+        "n": 8400,
+        "mean": 3.9451190476190474,
+        "max": 7,
+        "root_boundary_crossings": 3668,
+        "revision": "3f076fdb1ab68d5b2880cb87a0886f315b8146f8"
+      },
+      {
+        "model": "mbert",
+        "side": "nonce",
+        "n": 8400,
+        "mean": 4.311428571428571,
+        "max": 10,
+        "root_boundary_crossings": 4613,
+        "revision": "3f076fdb1ab68d5b2880cb87a0886f315b8146f8"
+      },
+      {
+        "model": "xlmr",
+        "side": "real",
+        "n": 8400,
+        "mean": 2.7941666666666665,
+        "max": 6,
+        "root_boundary_crossings": 1504,
+        "revision": "e73636d4f797dec63c3081bb6ed5c7b0bb3f2089"
+      },
+      {
+        "model": "xlmr",
+        "side": "nonce",
+        "n": 8400,
+        "mean": 3.56,
+        "max": 8,
+        "root_boundary_crossings": 2102,
+        "revision": "e73636d4f797dec63c3081bb6ed5c7b0bb3f2089"
+      }
+    ],
+    "failed_families": [],
+    "chain_counts": {
+      "1": 2800,
+      "2": 7840,
+      "0": 560,
+      "3": 5600
+    },
+    "csv_sha256": "a2cbce3304b201a299de6f98fab3bbb39ef31bd6a67bde71241fe74e5f01dff7"
+  },
+  "review_digest": "1c4df1e51876dd58d4565d0218a582180ca11ca85b27e7deee48f19f7b6160ca",
+  "multiple_real_readings": 2544,
+  "nonce_rejections": {
+    "exact hit": 267,
+    "nonce has a morphological reading": 56,
+    "cluster": 703,
+    "family or surface": 110
+  },
+  "status": "Pending human review. No split, scores or release."
+}

@@ -1,0 +1,22 @@
+{
+  "version": "matched-case-02",
+  "seed": 4821,
+  "pool": 280,
+  "design": {"train": 96, "dev": 24, "test": 120},
+  "alpha": 0.05,
+  "target_power": 0.80,
+  "planning_gap": 0.08,
+  "planning_sd": 0.30,
+  "focus": "Case",
+  "primary_encoder": "berturk",
+  "layer": 2,
+  "pooling": "mean",
+  "solver_seed": 42,
+  "boun": {
+    "file": "tr_boun-ud-train.conllu",
+    "url": "https://raw.githubusercontent.com/UniversalDependencies/UD_Turkish-BOUN/09521f40c90904df85524b8e0b43afba6e4c7823/tr_boun-ud-train.conllu",
+    "sha256": "ae54aef82e69cb7ccc54703a07e2ebcde66c2e4453a5debfac1eb78dfed60e9f",
+    "license": "CC BY-SA 4.0",
+    "role": "Local nominal lemma counts and additional exact-match screening only"
+  }
+}

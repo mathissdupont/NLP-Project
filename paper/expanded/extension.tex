@@ -1,0 +1,124 @@
+\section{A Second Inventory With Balanced Cases}
+\subsection{Construction and quality control}
+We repeated the case comparison on a separate inventory with equal
+numbers of forms per stem. We excluded roots and surface forms from
+the pilot and an earlier candidate packet. We drew regular nouns from
+Turkish GB and screened against that treebank, the Zemberek dictionary,
+and the training portion of UD Turkish BOUN~\cite{boun,enhancements}.
+For each real stem we also counted nominal lemma occurrences in BOUN.
+These counts provide a corpus frequency proxy. They do not measure
+exposure during pretraining.
+
+The new generator retained 280 candidate pairs. Each stem contributes
+five forms for each of six cases, for 16,800 candidate words. For
+possessed forms we used first-person singular, first-person plural,
+and second-person plural possessors. Zeyrek 0.1.3~\cite{zeyrek}
+returned the target reading for all 8,400 real forms and no analysis
+for their nonce partners. Zeyrek shares resources with Zemberek.
+These checks are dependent, and a form can have competing readings.
+
+We replaced the original plan for exhaustive review with a targeted
+audit. We flagged 108 matched items from 69 families for possible
+alternative cases, lexical resemblance, or pronunciation concerns.
+We also sampled one item from each of 24 randomly selected unflagged
+families. Three reviewers each examined 62 cards. Two reviewers saw
+each card, including the proposed analyses. One decision covered all
+displayed items on a card. This audit measured judgments of
+acceptability. Reviewers could see the reference labels.
+
+Both reviewers accepted 51 of 69 flagged cards and 21 of 24 random
+cards. The other 21 cards had one acceptance and one rejection each.
+Observed agreement was 77.4\%. Pairwise Cohen's $\kappa$ values were
+$-.148$, $0$, and $0$ across 31 shared cards per reviewer pair.
+One reviewer accepted every card. The absence of positive
+chance-corrected agreement limits confidence in the screening.
+All three disagreements in the random sample concerned pronounceability.
+We excluded all 21 disputed families. This conservative filter may
+select easier nonce stems.
+
+\subsection{Allocation and estimands}
+We selected 240 of the remaining 259 pairs by seeded hash ranking
+(seed 4821). We sorted by vowel and ending group and real lemma
+frequency. Within each block of ten pairs, we assigned four to training,
+one to development, and five to test using a second seeded ordering.
+Of the resulting 14,400 forms, 184 from 65 pairs appeared in the
+human audit. The remaining 14,216 rely on generation and automatic
+checks. This evaluation is exploratory.
+
+We fit on 2,880 real forms and selected $C$ on 720 other real forms.
+We evaluated 120 held-out families with 3,600 forms per condition.
+We fixed BERTurk, mBERT, and XLM-R at layers 2, 5, and 1, respectively,
+using the pilot choices. We compared mean and last-subword pooling
+at those layers with separate development selection of $C$. The
+preselected contrast was the average within-pair difference in case
+macro-F1 for mean-pooled BERTurk. Each side of each pair contains
+all six cases. We report a two-sided paired $t$ interval over the
+120 differences conditional on this fitted probe.
+
+\makeatletter\let\tableinput\@@input\makeatother
+\begin{table}[!t]
+\caption{Balanced inventory. Pooled case macro-F1 on 3,600 forms per
+side. The final column averages real minus nonce macro-F1 within
+families, in points.}
+\label{tab:balanced}
+\centering\footnotesize
+\begin{tabular}{@{}llrrr@{}}
+\toprule
+Features & Pooling & Real & Nonce & Pair gap\\
+\midrule
+\tableinput fig/balanced.tex
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Root transfer}
+The mean BERTurk difference was 8.12 points (95\% interval
+5.36 to 10.89). Averaging within families yields a different value
+from subtracting the two pooled scores in Table~\ref{tab:balanced}
+because F1 is nonlinear. At each fixed layer the last-subword probe
+outscored the corresponding mean-pooled probe on nonce inputs.
+The strongest of these last-subword scores was .981 for mBERT,
+close to the .986 obtained with the last letter and bigram alone.
+The all-position character model scored .941 here, higher than any
+of the three mean-pooled probes. The ranking from the smaller inventory
+therefore depends on the distribution of bundles as well as the
+character features.
+
+Only 53 of 3,600 matched test items changed their final bigram.
+Of 50 errors made by the two-character model on nonce words, 46
+occurred on the 120 bare stems. BERTurk's error rate also varied
+with the number of suffixes (Fig.~\ref{fig:chain}). Its mean-pooled
+nonce error rates were 5.1\%, 8.7\%, and 8.5\% for real lemma counts
+of zero, one to four, and five or more, respectively. The groups
+contain 390, 1,470, and 1,740 forms. These comparisons mix different
+roots and case distributions across suffix lengths.
+
+\fig{chain}{Mean-pooled BERTurk on the balanced inventory. Numbers
+in parentheses are forms per side. The first group contains only
+unmarked nominatives.}{fig:chain}
+
+\subsection{A within-item test of bundle exposure}
+We divided the 30 bundles into two disjoint panels of 12 and a common
+set of six. Each panel includes two examples per case with matched
+marginal distributions of noun number, possessor, and suffix count.
+We trained two classifiers on the same 96 roots, each with one panel
+plus the common set (1,728 real forms). We tested only the two panels,
+giving 24 items per test stem. For every item we compared predictions
+from the classifier exposed to its bundle with predictions from the
+other classifier. We held $C$ fixed across arms at .01 for BERTurk
+and 1 for the remaining models, with one additional all-position
+character control at 10.
+
+\fig{crossed}{Mean within-family nonce macro-F1 across 120 test
+families. Each comparison uses the same 2,880 words. The two probes
+differ in which 12 bundles accompany six common bundles.}{fig:crossed}
+
+Withholding the bundle reduced mean within-family nonce macro-F1
+by 7.3 points for BERTurk, 7.7 for mBERT, and 26.0 for XLM-R
+(Fig.~\ref{fig:crossed}). Both right-edge models achieved 1.000 in
+both arms. This result has a specific design explanation. All 2,880
+matched panel items preserve their final bigram. Among nonce test
+forms, each of the 29 distinct final bigrams maps to exactly one
+case. The common set includes all bare forms, so the panel test
+removes the main source of right-edge errors. Holding out bundles
+does not ensure that their case cues are novel.
