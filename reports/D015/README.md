@@ -1,6 +1,10 @@
 # D015 · Reproduction and handoff
 
-Start with [the Turkish briefing](akademik-rapor.pdf), then [the pilot](../D014/paper.pdf) and [its research supplement](addendum.pdf). The [protocol proposal](../../docs/D015.md) sets out assumptions requiring advisor review. This is a research handoff. Only D014 has model outcomes.
+For the latest exploratory results see the [verification edition](../../paper/verified/README.md), [Turkish summary and source audit](../../paper/verified/Turkce-Denetim.pdf), and [D015 aggregate report](exploratory.json). The short review superseded the original proposal for this analysis. The remaining instructions describe the earlier proposal and should not be used to reconstruct the short review.
+
+## Historical proposal
+
+Start with [the Turkish briefing](akademik-rapor.pdf), then [the pilot](../D014/paper.pdf) and [its research supplement](addendum.pdf). The [protocol proposal](../../docs/D015.md) sets out assumptions requiring advisor review. Only D014 had model outcomes at the time of this proposal.
 
 | File | Scope |
 | --- | --- |

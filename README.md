@@ -1,10 +1,10 @@
 # Do Language Models Learn Turkish Morphology Compositionally or Lexically?
 
-[Expanded IEEE paper](paper/expanded/main.pdf) · [Results and reproduction](paper/expanded/README.md) · [Earlier IEEE pilot](paper/ieee/main.pdf) · [Short team review](docs/KISA.md)
+[IEEE manuscript](paper/verified/main.pdf) · [Held-out results and reproduction](reports/D016/README.md) · [Turkish slides](presentation/D016-Sunum.pdf) · [D015](paper/expanded/README.md) · [Earlier IEEE pilot](paper/ieee/main.pdf) · [Short team review](docs/KISA.md)
 
 **A controlled, layer-wise probing study of Turkish morphological generalization in BERTurk, mBERT, and XLM-R.**
 
-**Status** · Pilot and 240-pair exploratory follow-up completed · Human review covers a sample only
+**Status** · Pilot, 240-pair follow-up and BOUN test evaluation completed · Human review covers a sample only
 
 **Repository:** [mathissdupont/NLP-Project](https://github.com/mathissdupont/NLP-Project)
 
@@ -15,6 +15,8 @@ This project investigates whether morphological information in pretrained Transf
 The [course manuscript](paper/main.tex) reports 1,632 forms from 36 paired families. In the five-family pilot test the all-position character baseline led on three of five nonce tasks. All three encoders exceeded it on case. The test reuses two previously examined families.
 
 The [expanded analysis](reports/D015/exploratory.json) evaluates 14,400 additional forms from 240 pairs. The final letter and bigram alone reached .986 macro-F1 on 3,600 held-out nonce nouns. The final bigram was identical in 3,547 of the 3,600 matched items. This is an exploratory result on generated forms with targeted human review.
+
+On the [held-out corpus comparison](reports/D016/results.json), mean-pooled BERTurk reached .888 macro-F1 and the two-character baseline .783 on 3,736 noun tokens. A separate equal-ending diagnostic measures accuracy on a label-conditioned subset. The paper and accompanying results await independent cross-review.
 
 **Navigate:** [Motivation](#motivation) · [Research questions](#research-questions) · [Experimental design](#experimental-design) · [Evaluation](#evaluation-and-interpretation) · [Roadmap](#roadmap) · [References](#references) · [Team](#team)
 

@@ -1,0 +1,236 @@
+\begin{figure*}[!t]
+\centering\includegraphics[width=.98\textwidth]{fig/errors.pdf}
+\caption{Out-of-fold case predictions on the same 816 nonce forms.
+Rows give gold labels and columns give predictions. Cells show counts,
+with shading scaled within each row. Dashes denote zero. The largest
+change between the character models is in nominative recall.}
+\label{fig:errors}
+\end{figure*}
+
+\section{Results}
+\subsection{The baseline changes the conclusion}
+In Table~\ref{tab:initial}, the character model leads on three tasks.
+Case stands out because every encoder exceeds that baseline.
+BERTurk achieves .993 on real words and .871 on nonce words using
+layer 2. Its highest observed nonce score occurs at a different layer
+(Fig.~\ref{fig:layers}). Choosing the layer on nonce performance
+would therefore change the comparison.
+
+\begin{table}[!t]
+\caption{Six-fold case results. Macro-F1 pools predictions over forms.
+Family accuracy gives equal weight to all 36 pairs.}
+\label{tab:cv}
+\centering\footnotesize
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+&\multicolumn{2}{c}{Macro-F1}&\multicolumn{2}{c}{Family accuracy}\\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+Features & Real & Nonce & Real & Nonce\\
+\midrule
+All positions, 1--4 & .814 & .822 & .833 & .837\\
+Right edge, 1--4 & .969 & .969 & .963 & .963\\
+BERTurk & .994 & .889 & .991 & .867\\
+mBERT & .923 & .906 & .922 & .898\\
+XLM-R & .950 & .899 & .952 & .885\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\fig{width}{Right-edge ablation on 816 held-out nonce forms. Counts
+give pairs of words with identical endings at the largest included
+width. A width of two includes the last letter and last bigram.}{fig:width}
+
+Across six folds, the whole-word character baseline reaches .822 on
+nonce nouns and remains below all three encoders
+(Table~\ref{tab:cv}). Restricting it to the right edge yields .969,
+6.3 macro-F1 points above the strongest mean-pooled encoder, mBERT.
+The same restriction applied to the original split produces .968 on
+nonce nouns. The baseline reversal therefore occurs under both
+allocations.
+
+The final letter alone gives .584. Adding the final bigram raises
+macro-F1 to .969 (Fig.~\ref{fig:width}). The width-three model gives
+.970 and the width-four model .969. For the width-two model, 804 of
+816 paired inputs have identical feature strings. Predictions agree
+on 815 pairs. The small amount of additional variation from longer
+endings changes little in aggregate.
+
+\subsection{Errors concentrate in unmarked nouns}
+The all-position character classifier correctly identifies 52 of the
+146 nominatives. The right-edge classifier identifies 124
+(Fig.~\ref{fig:errors}). Among its 25 errors, 22 are nominatives, of
+which 12 are assigned accusative and six genitive. It recovers every
+gold accusative, ablative, and genitive. Perfect recall on those
+classes still allows false positives from other rows.
+
+The pattern is consistent with zero marking. A bare stem ending in
+a high vowel may resemble a form with an overt accusative suffix.
+For instance, the original BERTurk probe assigned accusative to the
+bare nonce stem \textit{gupu}. A classifier restricted to the word
+ending has little evidence for deciding where the stem ends.
+
+\fig{family}{Direction of change from real to nonce accuracy for
+each of the 36 pairs. A tie compares the number correct within one
+family. Individual predictions may still differ.}{fig:family}
+
+\subsection{Performance across root families}
+BERTurk leads on real forms in Table~\ref{tab:cv} and shows the largest
+drop after root substitution. On 30 of the 36 families its nonce
+accuracy is lower than its real accuracy (Fig.~\ref{fig:family}).
+mBERT has equal counts of gains and losses, yet its mean family
+accuracy falls by 2.4 points. The magnitude of a change matters as
+well as its direction. The right-edge classifier has the same number
+correct on both sides of every family.
+
+\subsection{Sensitivity to the sampled families}
+To measure the influence of particular roots, we compare classifiers
+within the same nonce family. For family $i$, let $a_i(m)$ denote
+the proportion of correctly labeled nonce words for model $m$.
+Our contrast for the four-width right-edge classifier $E_4$ is
+\begin{equation}
+ D(m)=\frac{1}{36}\sum_{i=1}^{36}
+             \left[a_i(E_4)-a_i(m)\right].
+\end{equation}
+We draw 36 families with replacement 10,000 times, using the same
+draws across methods and retaining all words of each sampled family.
+Table~\ref{tab:sensitivity} reports the middle 95\% of these contrasts.
+The estimand is an average of within-family accuracy differences.
+It can differ from the difference between pooled macro-F1 scores.
+
+\begin{table}[!t]
+\centering\footnotesize
+\caption{Right-edge advantage on nonce family accuracy in percentage
+points. Wins, ties, and losses refer to the right-edge classifier.}
+\label{tab:sensitivity}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Comparison & Win/tie/loss & $100D$ & 2.5--97.5 percentiles\\
+\midrule
+All positions & 25/10/1 & 12.6 & [8.2, 17.7]\\
+BERTurk & 24/10/2 & 9.6 & [6.0, 13.5]\\
+mBERT & 18/15/3 & 6.5 & [2.9, 10.7]\\
+XLM-R & 22/12/2 & 7.8 & [4.1, 12.5]\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Against mBERT, the highest scoring mean-pooled encoder on nonce
+forms, the ending classifier wins on 18 families and loses on three.
+The remaining 15 families have equal accuracy. The range in
+Table~\ref{tab:sensitivity} captures variation in the composition of the
+test families conditional on the fitted classifiers. It omits uncertainty
+in fold assignment, hyperparameter selection, and training. We use
+these ranges to describe sensitivity to family weighting.
+
+\section{Diagnostics}
+\subsection{Position in the token sequence}
+We revisited the original split at layer 12 and seed 42. We changed
+pooling while keeping the layer and training partition fixed.
+The final target subword yields higher case macro-F1 than the first
+or the mean for all three encoders (Fig.~\ref{fig:pool}). For mBERT
+the scores are .970 for the last subword, .512 for the first, and
+.787 for the mean. The last-subword result is comparable to the
+right-edge baseline on this split. Table~\ref{tab:cv} evaluates
+mean pooling only. It cannot establish the ranking under every
+pooling rule.
+
+\fig{pooling}{Original test split, nonce case macro-F1 at layer 12.
+First and last refer to aligned target subwords. The bars share a
+zero baseline.}{fig:pool}
+
+Segmentation also changes with the root. BERTurk averages 2.22
+subwords on real inputs and 3.49 on nonce inputs. For mBERT the
+corresponding means are 4.26 and 3.80, and for XLM-R they are 2.85
+and 3.25. A control using character count, subword count, and their
+ratio achieves .160--.176. Randomly initialized encoders with the
+same tokenizers and final-layer mean pooling yield .462--.733.
+These controls leave room for signals from segmentation and the
+architecture alone.
+
+\subsection{Holding out suffix combinations}
+The initial root split exposes the classifier to every test feature
+combination during training. We separately withheld six development
+and seven test combinations while retaining examples of each component
+morpheme. Twenty nonce test forms remained. Because removing bundles
+also reduced training size, we compared the fixed set of 362 remaining
+real words with 20 draws of 362 from the original 550. Each draw
+sampled without replacement within case, matched the fixed set's case
+counts, and contained all seven test bundles. Each row in
+Fig.~\ref{fig:budget} uses the same layer and $C$ in both conditions.
+
+\fig{exposure}{Case macro-F1 on the same 20 nonce items. Dots show
+individual familiar-bundle draws. The square represents a single
+withheld-bundle fit. Both character rows use all positions.}{fig:budget}
+
+With original development settings, mean familiar versus withheld
+scores are .900 versus .906 for BERTurk, .863 versus .823 for mBERT,
+and .883 versus .667 for XLM-R. For the all-position character
+classifier, the corresponding scores change from .829 versus .318
+at $C=1$ to .887 versus .845 at $C=10$. The two settings come from the
+original and restricted development searches, respectively. The
+draws overlap, and the distribution of training stems can still
+change. These comparisons show sensitivity to the training regime and
+regularization. They do not isolate the causal effect of exposure to
+a particular sequence.
+
+\input{extension}
+\input{natural}
+\section{Discussion and Limitations}
+\subsection{What information survives substitution?}
+The right edge of the word provides an unusually informative feature
+in this inventory. An all-position character representation can encode
+the same letter sequences but discards their explicit status as
+endings. The higher right-edge score therefore has a practical
+implication for baseline design. A comparison against unrestricted
+character features alone can exaggerate the evidence for a benefit
+from contextualized representations.
+
+In the pilot, the generator preserves vowels and much of the stem ending. In the
+width-one comparison, all 816 pairs share the last character. The
+width-two comparison changes only 12 input pairs. Even at width four,
+694 pairs share the entire observed ending. The near equality of
+real and nonce scores for the ending classifier follows naturally
+from this feature overlap. An unchanged input forces a deterministic
+classifier to make the same prediction in both conditions.
+
+This observation also explains why testing both sides matters.
+A small real--nonce gap can accompany poor classification. A predictor
+that always returns the same case has identical confusion counts on the
+two sides because the gold labels match. In the original split the
+majority classifier has a zero gap and only .049 macro-F1. Absolute
+performance and the transfer difference answer separate questions.
+
+\subsection{Scope of the evidence}
+
+The experiment measures decodability from isolated regular nouns.
+Excluding ambiguous surface forms, preserving vowels during nonce
+construction, and reusing inflectional patterns all restrict the
+question. A noun in a sentence may require evidence outside its
+ending. Irregular stem alternations and productive derivation are
+underrepresented. The 36 pilot families also differ in how many forms they
+contribute. Grouped evaluation limits overlap during fitting, but
+the choice of case, features, and subsequent analyses followed
+inspection of pilot results. This study provides exploratory evidence
+on two curated inventories and two splits of one corpus. It cannot establish generalization to an
+unrestricted lexicon or identify the computations performed
+inside an encoder.
+
+\section{Conclusion}
+The last letter and bigram yielded .969 macro-F1 in the pilot and .986 in the balanced evaluation. In both studies about 98.5\% of final bigrams survived stem replacement. Evaluating
+a position-aware baseline alongside encoder probes exposed this
+property of the test and localized most remaining errors to unmarked
+nominatives. On the held-out corpus test, mean-pooled BERTurk
+exceeded the two-character classifier by 10.45 macro-F1 points.
+Balancing cases within endings exposed a limit of the short input
+even though the same input sufficed for the generated panel.
+
+
+\section*{Data and Tool Disclosure}
+We selected and inflected lemmas from UD Turkish GB~\cite{gb},
+based on grammar examples by G\"oksel and Kerslake, under
+CC BY-SA 4.0. We used UD Turkish BOUN~\cite{boun,enhancements}
+under the same license for counts, screening, and a separate
+evaluation on its development and test splits (revision 09521f40). The code and aggregate results accompany the study.
+Individual review logs remain private. OpenAI Codex assisted with
+software implementation, analysis, figure generation, and manuscript
+drafting throughout the study.
