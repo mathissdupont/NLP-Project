@@ -4,7 +4,7 @@ The conference manuscript uses IEEEtran in conference mode. The paper reports a 
 
 ## Files and reproducibility
 
-- Compile main.tex with IEEEtran, graphicx, booktabs and hyperref. The seven vector PDFs are supplied in fig. All citations are included in references.tex.
+- The [current manuscript](../verified/main.pdf) includes this pilot. To rebuild the historical pilot, generate its seven figures before compiling main.tex. All citations are included in references.tex.
 - From the source root, run the commands below with Python 3.12, NumPy and ReportLab installed. The family resampling and figures require only the aggregate reports. The full experimental runs require authorized access to the original private pilot, predictions, and frozen encoder caches.
 - The archived D014 test split underlies Table I, the layer and pooling comparisons, and the matched training-size diagnostic. Table II uses crossfit.json. Table III uses conditional.json. The width experiment uses endings.json. The original model revisions and solver settings are in configs/expanded.toml.
 

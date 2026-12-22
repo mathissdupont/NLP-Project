@@ -1,6 +1,6 @@
 # Do Language Models Learn Turkish Morphology Compositionally or Lexically?
 
-[IEEE manuscript](paper/verified/main.pdf) · [Held-out results and reproduction](reports/D016/README.md) · [Turkish slides](presentation/D016-Sunum.pdf) · [D015](paper/expanded/README.md) · [Earlier IEEE pilot](paper/ieee/main.pdf) · [Short team review](docs/KISA.md)
+[IEEE manuscript](paper/verified/main.pdf) · [Türkçe özet ve kaynakça](paper/verified/Turkce-Denetim.pdf) · [Sunum PDF](presentation/D016-Sunum.pdf) · [PowerPoint](presentation/D016-Sunum.pptx) · [Results, reproduction and team checks](reports/D016/README.md)
 
 **A controlled, layer-wise probing study of Turkish morphological generalization in BERTurk, mBERT, and XLM-R.**
 
@@ -238,9 +238,10 @@ NLP-Project/
 │   └── evaluation/     # Metrics/statistics work package
 ├── tests/              # Leakage and reproducibility regression checks
 ├── requirements/       # Tested foundation environment record
-├── notebooks/          # Exploratory analyses
-├── results/            # Metrics, figures, and experiment manifests
-└── paper/              # Course manuscript and BibTeX
+├── results/            # Local run outputs and experiment manifests
+├── reports/            # Aggregate results and reproduction instructions
+├── presentation/       # D016 slides and build scripts
+└── paper/              # Current article in verified/ and historical sources
 ```
 
 The foundation uses Python and JSON Schema validation. The intended model stack is PyTorch, Hugging Face Transformers, scikit-learn, and standard data-analysis libraries. Model-stack versions will be locked after a successful hardware-specific pilot; the foundation environment record does not imply that model extraction has been tested.

@@ -1,6 +1,6 @@
 # Turkish case transfer · verification edition
 
-The [eight-page manuscript](main.pdf) updates the [earlier six-page text](../expanded/main.pdf). The [Turkish briefing](Turkce-Denetim.pdf) maps each original reference to its current number. New references 6–8 cover closely related studies. All three sources were located through a targeted literature search. This search cannot establish priority.
+The [eight-page manuscript](main.pdf) updates the [earlier six-page study](../expanded/README.md). The [Turkish briefing](Turkce-Denetim.pdf) maps each original reference to its current number. New references 6–8 cover closely related studies. All three sources were located through a targeted literature search. This search cannot establish priority.
 
 ## Evidence and limits
 

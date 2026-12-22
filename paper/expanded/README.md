@@ -1,6 +1,6 @@
 # Turkish case transfer across two inventories
 
-[Six-page IEEE conference manuscript](main.pdf) · [Aggregate results](../../reports/D015/exploratory.json) · [Pilot methods](../ieee/README.md)
+[Current IEEE manuscript](../verified/main.pdf) · [Aggregate results](../../reports/D015/exploratory.json) · [Pilot methods](../ieee/README.md)
 
 ## Scope
 
@@ -21,9 +21,10 @@ Each rejection raised either an alternative case reading, lexical resemblance or
 
 ## Rebuilding the manuscript
 
-A standard IEEEtran installation can compile main.tex from this directory with the supplied figures. The Overleaf archive includes the generated TeX and figure PDFs. To regenerate from source at repository root, install ReportLab and run the following. The pilot figure files and sources are in paper/ieee. Edit the new study section in extension.tex. The build script writes the derived main, results and references files in paper/expanded.
+To regenerate the historical six-page version from the repository root, install NumPy and ReportLab. Generate the pilot and extension figures before assembling the TeX. Edit extension.tex for this version. The build script writes the derived main, results and references files in paper/expanded.
 
 ~~~powershell
+python paper/ieee/figures.py
 python paper/expanded/figures.py
 python paper/expanded/build.py
 tectonic paper/expanded/main.tex
