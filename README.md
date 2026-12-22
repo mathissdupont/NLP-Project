@@ -1,8 +1,10 @@
 # Do Language Models Learn Turkish Morphology Compositionally or Lexically?
 
+[Expanded pilot, results and reproduction](docs/D014.md) · [Earlier pilot and local inventory](docs/MATRIX.md)
+
 **A controlled, layer-wise probing study of Turkish morphological generalization in BERTurk, mBERT, and XLM-R.**
 
-**Status:** Research design and tested infrastructure · **Course:** Natural Language Processing · **Language under study:** Turkish
+**Status** · Expanded exploratory pilot completed · Independent evaluation pending
 
 **Repository:** [mathissdupont/NLP-Project](https://github.com/mathissdupont/NLP-Project)
 
@@ -10,7 +12,7 @@
 
 This project investigates whether morphological information in pretrained Transformer encoders transfers from real Turkish words to novel, linguistically plausible word forms. We compare representations of real and artificial (*nonce*) roots, probe individual model layers, and test generalization under controlled data splits.
 
-The project begins as an undergraduate NLP course project, with the goal of developing a reproducible empirical study and an English-language research paper. The repository includes the research plan, input validation, [pilot baselines and linear probes](docs/PILOT_PROBING.md), scoring tools, an [opt-in frozen encoder extractor](src/turkish_morphology/representations/README.md) and a methods draft. A reviewed dataset and empirical results remain pending.
+The [course manuscript](paper/main.tex) reports 1,632 forms from 36 paired families. In the five-family pilot test the character baseline led on three of five nonce tasks. All three encoders exceeded it on case. The test reuses two previously examined families. Independent family review and team cross-checks remain open.
 
 **Navigate:** [Motivation](#motivation) · [Research questions](#research-questions) · [Experimental design](#experimental-design) · [Evaluation](#evaluation-and-interpretation) · [Roadmap](#roadmap) · [References](#references) · [Team](#team)
 
@@ -217,7 +219,7 @@ NLP-Project/
 ├── data/
 │   ├── raw/            # Source inventories and provenance
 │   ├── processed/      # Validated forms and morphological annotations
-│   ├── splits/         # Frozen split manifests (not yet generated)
+│   ├── splits/         # Local pilot splits and manifests
 │   ├── examples/       # Illustrative JSONL, not research observations
 │   └── source_registry.json
 ├── docs/               # Team plan, protocol, data spec, literature, logs
@@ -234,7 +236,7 @@ NLP-Project/
 ├── requirements/       # Tested foundation environment record
 ├── notebooks/          # Exploratory analyses
 ├── results/            # Metrics, figures, and experiment manifests
-└── paper/              # LaTeX manuscript skeleton and verified BibTeX
+└── paper/              # Course manuscript and BibTeX
 ```
 
 The foundation uses Python and JSON Schema validation. The intended model stack is PyTorch, Hugging Face Transformers, scikit-learn, and standard data-analysis libraries. Model-stack versions will be locked after a successful hardware-specific pilot; the foundation environment record does not imply that model extraction has been tested.
@@ -259,17 +261,18 @@ Source datasets, pretrained checkpoints, and generated project materials may hav
 - [x] Create the repository foundation, initial team plan, data contract, validation utilities, and manuscript skeleton.
 - [ ] Review related work and refine the contribution relative to existing Turkish morphology studies.
 - [ ] Finalize nominal feature definitions, ambiguity handling, and data-source licenses.
-- [ ] Build and manually validate a small real/nonce pilot dataset.
-- [ ] Run a BERTurk pilot with linear and surface-form baselines; estimate runtime and storage.
+- [x] Record the team-reviewed pilot with the distinction between individual and collective decisions.
+- [x] Run a BERTurk pilot with linear and surface-form baselines and record runtime and storage.
 - [ ] Freeze dataset versions, root partitions, and composition holdouts.
-- [ ] Implement reproducible extraction and probing across all three encoders.
-- [ ] Complete control experiments, uncertainty estimates, and error analysis.
+- [x] Implement extraction and probing across all three encoders.
+- [x] Run pilot controls, paired uncertainty estimates and grouped error analysis.
+- [ ] Independently reproduce the expanded pilot and review the diagnostic results as a team.
 - [ ] Add verbal morphology and sentence-context experiments if the core study is complete.
 - [ ] Write the manuscript and release the permitted data, code, and result artifacts.
 
 ## Paper direction
 
-The working paper title is the project title above. **English is the planned manuscript and repository language**, to make the methods and findings accessible to the international NLP community. Turkish examples will retain their original spelling and receive English glosses. Course-specific language requirements can be accommodated separately.
+The English manuscript is titled *Can Turkish suffixes be decoded when the root changes?* The Turkish course slides include presenter notes. See [D014](docs/D014.md) for the scope and the outstanding independent review.
 
 The manuscript will develop through: Introduction → Related Work → Dataset and Validation → Experimental Protocol → Results → Discussion and Limitations → Conclusion. Dataset construction details, annotation decisions, hyperparameters, and additional layer-wise results will be included in appendices where appropriate.
 

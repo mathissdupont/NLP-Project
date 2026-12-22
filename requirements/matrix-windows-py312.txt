@@ -1,0 +1,11 @@
+# Direct dependencies and model stack used for the CPU pilot
+jsonschema==4.26.0
+numpy==2.5.5
+torch==2.15.0
+transformers==5.27.1
+huggingface_hub==2.8.0
+safetensors==0.8.0
+scikit-learn==1.10.0
+scipy==1.18.1
+sentencepiece==0.2.3
+tokenizers==0.23.3

@@ -1,0 +1,56 @@
+BERTurk used 2.22 subwords on average for real test nouns and 3.49 for
+nonce nouns. The corresponding values were 4.26 and 3.80 for mBERT and
+2.85 and 3.25 for XLM-R. The direction of the change varied by tokenizer.
+BERTurk split the invented root \textit{gupu} into two pieces in the
+opening example, but kept the entire suffix chain in a single piece on
+both sides.
+
+\subsection{Which part of a word carries case information?}
+We ran secondary controls at seed 42. The length model uses character
+count, subword count and their subword-to-character ratio. The random
+control uses a freshly initialized encoder with the same architecture
+and tokenizer, averaging its final layer. We compared the first, mean and
+last target subwords at layer 12 of each pretrained model.
+
+\begin{center}\small
+\begin{tabular}{lrrrrr}
+\toprule
+Encoder & Lengths & Random & First & Mean & Last\\
+\midrule
+\tableinput case-controls.tex
+\bottomrule
+\end{tabular}
+\end{center}
+{\small\textbf{Table 2.} Case macro-F1 on 133 nonce inputs. These fixed-layer
+controls do not change the selection rule for Table 1.}
+
+Last-subword pooling gave higher case scores than first or mean pooling
+for every encoder. This pattern is consistent with the suffix position
+of case markers. The random mBERT control also reached 0.733, illustrating
+that a useful signal can survive without pretrained weights.
+
+\subsection{Withholding combinations as well as roots}
+We removed six development and seven test suffix sequences from real
+training data. All component morphemes and individual target labels
+remained represented in training. We fit on 362 real forms (251 for
+possessor tasks) and selected layers on the disjoint development
+combinations. This changes both the training set and evaluation mix.
+
+\begin{center}\small
+\begin{tabular}{lrrrrr}
+\toprule
+Task & Majority & Character & BERTurk & mBERT & XLM-R\\
+\midrule
+\tableinput composition.tex
+\bottomrule
+\end{tabular}
+\end{center}
+{\small\textbf{Table 3.} Nonce macro-F1 on held-out combinations, with
+20 forms per task and 18 for possessor tasks. The character baseline led
+on case in this smaller diagnostic. The reversal warrants replication.}
+
+In a separate lookup check we repeated the 550 real fit types and randomly
+permuted their case labels. Each final-layer classifier attained 100\%
+training accuracy on both the original and permuted labels, versus
+18.5\% for majority. This measures capacity to memorize repeated inputs.
+Those repeated types never enter the transfer evaluation.

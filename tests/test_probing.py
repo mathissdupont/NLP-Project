@@ -15,6 +15,28 @@ from test_pilot_support import examples
 
 
 class MetricTests(unittest.TestCase):
+    def test_matrix_picks_lowest_tied_dev_layer_and_rejects_missing_scores(self):
+        from turkish_morphology.matrix import CHECKPOINTS, summary
+        from turkish_morphology.data.handoff import BASELINES
+
+        rows = []
+        for model in (*BASELINES, *CHECKPOINTS):
+            for layer in ([None] if model in BASELINES else range(13)):
+                for seed in [13, 21]:
+                    dev = .9 if layer in (1, 2) else .6
+                    scores = {"dev_real": dev, "dev_nonce": 1, "test_real": 1 if layer == 2 else .5,
+                              "test_nonce": .25}
+                    rows.append(dict(feature="Case", seed=seed, model=model, layer=layer,
+                                     groups={g: dict(n=3, macro_f1=v) for g, v in scores.items()}))
+        selected = summary(rows[::-1], ["Case"], [13, 21])
+        self.assertEqual([r["layer"] for r in selected], [None, None, 1, 1, 1])
+        self.assertEqual({r["gap"] for r in selected}, {.25})
+        with self.assertRaisesRegex(ValueError, "Incomplete"):
+            summary(rows[:-1], ["Case"], [13, 21])
+        rows[0]["groups"]["test_real"]["macro_f1"] = None
+        with self.assertRaisesRegex(ValueError, "support"):
+            summary(rows, ["Case"], [13, 21])
+
     def test_fixed_inventory_and_hand_computed_scores(self):
         scores = classification_scores(["a", "b"], ["a", "b", "a"], ["a", "a", "a"])
         self.assertEqual(scores["confusion_matrix"], [[2, 0], [1, 0]])
@@ -42,6 +64,29 @@ class MetricTests(unittest.TestCase):
 
 @unittest.skipUnless(find_spec("sklearn") and find_spec("numpy"), "install .[probe]")
 class ProbeTests(unittest.TestCase):
+    def test_matrix_uses_common_pairs_even_if_only_one_encoder_fails(self):
+        import numpy as np
+        from turkish_morphology.matrix import CHECKPOINTS, common_inputs
+        from turkish_morphology.probing.inputs import load_run
+
+        _, _, records, original = load_run(self.prepare())
+        bad = original["tasks"]["Case"]["ids"]["test_nonce"][0]
+        ids = [r["id"] for r in records]
+        caches = {}
+        for index, name in enumerate(CHECKPOINTS):
+            missing = [{"id": bad, "reason": "unknown"}] if name == "mbert" else []
+            kept = [i for i in ids if i != bad or not missing]
+            vectors = np.zeros((len(kept), 13, 768), dtype=np.float32)
+            vectors[:, :, 0] = np.array([ids.index(i) for i in kept])[:, None] + 1000 * index
+            caches[name] = vectors, {"excluded": missing}, {"ids": kept}
+        retained, layers = common_inputs(records, original, caches)
+        self.assertEqual(len(retained["exclusions"]), 2)
+        self.assertNotIn(bad, retained["cache_ids"])
+        self.assertEqual(len(layers), 39)
+        for index, name in enumerate(CHECKPOINTS):
+            self.assertEqual(layers[name, 12][:, 0].tolist(),
+                             [ids.index(i) + 1000 * index for i in retained["cache_ids"]])
+
     def setUp(self):
         temp = TemporaryDirectory()
         self.addCleanup(temp.cleanup)
