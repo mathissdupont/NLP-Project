@@ -1,0 +1,7 @@
+﻿model,group,n,mean,median,maximum
+berturk,test_real,133,2.218045112781955,2.0,4
+berturk,test_nonce,133,3.488721804511278,3.0,6
+mbert,test_real,133,4.2556390977443606,4.0,8
+mbert,test_nonce,133,3.8045112781954886,4.0,6
+xlmr,test_real,133,2.8496240601503757,3.0,4
+xlmr,test_nonce,133,3.2481203007518795,3.0,5

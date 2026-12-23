@@ -1,6 +1,6 @@
 # Research protocol v0.1
 
-**State:** Draft for team review, created 2026-10-24. This is a local protocol record, not an external preregistration. No model results have been inspected for this project.
+**State** · Original draft for team review, created 2026-10-24. Pilot results have since been examined. See [D014](D014.md) for actual decisions and deviations. Independent evaluation still requires prospective approval and isolation checks.
 
 ## Scope and estimands
 

@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="tr"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'">
+<title>__NAME__ · Kısa inceleme</title>
+<style>
+*{box-sizing:border-box}
+body{background:#f3f5f2;color:#172f2c;font:16px/1.45 system-ui,sans-serif;margin:0 auto;padding:24px 16px;max-width:850px}
+header,nav,.line,footer,.actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header{justify-content:space-between}header strong{font-size:19px}
+small,summary,.muted{color:#4c6861;font-size:14px}
+button,input,select{font:inherit;color:inherit;border:1px solid #c6d4ce;background:white;border-radius:10px;padding:9px 13px;min-height:42px;min-width:0}
+button,summary{cursor:pointer}button{font-weight:600}button:hover{border-color:#06735f}button:disabled{opacity:.5;cursor:default}
+button:focus-visible,summary:focus-visible,input:focus,select:focus{outline:3px solid #e6a345}
+.primary{background:#096851;color:#fff;border-color:#096851}
+nav{margin:18px 0 6px}nav input{padding:6px;width:64px;min-height:34px}
+progress{appearance:none;width:100%;height:7px;display:block;border:none;border-radius:6px;overflow:hidden;background:#dae4df;accent-color:#09725b}
+progress::-webkit-progress-bar{background:#dae4df}progress::-webkit-progress-value{background:#09725b}
+article{margin-top:16px;background:white;border:1px solid #d5e0d9;border-radius:18px;padding:22px 24px;box-shadow:0 3px 12px #12342106}
+.right{margin-left:auto}
+h1,h2,p{margin:0}h1{font:700 32px/1.2 Georgia,serif;margin:8px 0}h2{font-size:22px;margin-bottom:8px}
+.tag{font-size:13px;font-weight:700;color:#8e510d;padding:4px 9px;border-radius:6px;background:#fff2d8}
+.sample{background:#e8f3f0;color:#106558}
+.row{border:1px solid #e1e9e4;border-radius:12px;overflow:hidden;margin:12px 0}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:4px 12px 8px}
+.word{font-weight:650;font-size:19px;overflow-wrap:anywhere}
+.desc{padding:8px 12px 0;font-size:14px;color:#395e55}
+.hint{padding:8px 12px;background:#faf6ec;color:#673c14;font-size:14px}
+.actions{margin-top:12px}.actions button{flex:1 1 120px;min-height:48px}
+#reject{color:#9b3022;background:#fff8f5;border-color:#e9cdc6}
+#unsure{color:#754914;background:#fffcf4}
+details{margin:14px 0 0}details p{font-size:15px;margin-top:6px}summary{font-weight:600}
+footer{margin-top:14px}#message{font-size:14px;color:#165e4d;margin-top:10px}#message.warn{color:#a12a1a;font-weight:bold}
+#issue{margin-top:12px;background:#f3f5f2;padding:13px;border-radius:10px}
+#issue input,#issue select{display:block;width:100%;margin:7px 0}
+#finish{background:#e6f3ec;margin-top:14px;padding:16px;border-radius:14px}
+#download2{margin-top:8px}
+[hidden]{display:none!important}
+@media(max-width:550px){body{padding:12px 9px;font-size:14px}article{padding:14px 11px}header strong{font-size:16px}
+button{padding:8px 9px}nav{margin-top:12px}.actions{gap:5px}.actions button{flex:1 0 0;font-size:14px;padding:7px 3px}
+h1{font-size:27px}.pair{margin:3px 8px 6px;gap:8px}.word{font-size:16px}.desc,.hint{font-size:13px;padding:7px 8px}small,.muted{font-size:13px}footer{gap:6px}}
+</style></head>
+<body>
+<header><strong>__NAME__ · Kısa inceleme</strong>
+<div class="line"><button id="load">Yükle</button><input type="file" id="file" hidden>
+<button class="primary" id="download">JSONL indir ↓</button></div></header>
+<nav><label>Kart <input type="number" id="num" min="1" value="1"></label><span id="total"></span>
+<b id="count" class="right"></b></nav>
+<progress id="progress" value="0" max="1" aria-label="Kayıt ilerlemesi"></progress>
+<div id="finish" hidden><h2>Hepsi kaydedildi</h2>Son dosyanı indir ve Samet’e ilet. <br>
+<button class="primary" id="download2">Son JSONL dosyasını indir</button></div>
+<article>
+<div class="line"><span class="tag" id="tag"></span><small class="right" id="meta"></small></div>
+<h1 id="roots"></h1>
+<p id="source" class="muted"></p>
+<div id="rows"></div>
+<p>Yapay kök uydurma ve okunabilir mi? Gösterilen çekimler doğru ve hâl açık mı?</p>
+<details id="help"><summary>Kararı nasıl vereceğim?</summary>
+<p><b>Uygun</b> ile yalnız bu kartta gördüğün satırları onaylıyorsun. Soldaki kök gerçek bir ad olmalı. Sağdaki kök bildiğin bir sözcük veya özel ad olmamalı.</p>
+<p><b>Sorun var</b> seçeneğini yanlış çekimde veya ikinci bir hâl okuması gerçekten mümkünse kullan. Örneğin “doktora” hem doktor-a hem de yalın bir ad olabilir. Yalnızca benzer yazım veya çözümleyicinin önerisi ret sebebi değil.</p>
+<p><b>Emin değilim</b> seçeneğini şüphede kaldığında kullan. Birden fazla satır varsa tek sorunlu satır bile kartı tekrar incelemeye almak için yeterli.</p>
+<p>Hâli kontrol etmek için ev, evi, eve, evde, evden, evin örneklerini düşün. Sırasıyla yalın, belirtme, yönelme, bulunma, ayrılma ve ilgi hâli.</p>
+</details>
+<div id="actions" class="actions"><button id="accept" class="primary">Uygun ✓</button>
+<button id="reject">Sorun var</button><button id="unsure">Emin değilim</button></div>
+<div id="issue" hidden>
+<b id="choice"></b>
+<select id="target" aria-label="Sorunlu satır"></select>
+<select id="reason" aria-label="Gerekçe"><option value="">Gerekçe seç</option>
+<option>Başka bir hâl okuması mümkün</option><option>Yapay kök gerçek sözcük veya isim gibi</option>
+<option>Yapay kökün okunması zor</option><option>Ekler veya çözümleme hatalı</option>
+<option>Gerçek kökün ad olduğundan emin değilim</option><option>İkinci okumadan emin değilim</option></select>
+<input id="note" placeholder="Ek not veya kendi gerekçen" aria-label="Not" maxlength="600">
+<div class="line"><button id="cancel">Vazgeç</button><button class="primary" id="save">Kaydet ve ilerle</button></div>
+</div>
+<p id="message" role="status"></p>
+</article>
+<footer><button id="prev">← Geri</button><button id="missing">İlk eksik</button>
+<button class="right" id="next">Atla →</button></footer>
+<p class="muted" style="margin-top:14px">Bu dosya çevrimdışı çalışır. Kararların bu tarayıcıda kalır. Her molada JSONL indir. Yanlış tıkladıysan geri dönüp düzelt.</p>
+<script>
+'use strict';
+const cards=__CARDS__, who='__NAME__', digest='__KEY__', mode='D015-short-v1';
+const $=id=>document.getElementById(id), key=mode+':'+who+':'+digest;
+const ids=new Map(cards.map(c=>[c.pair_id,c])), labels={accept:'Uygun',reject:'Sorun var',unsure:'Emin değilim'};
+const scope=c=>c.rows.map(r=>[r.id,r.nonce_id]);
+let current=0, answers=new Map(), previous=null, pending='', last=null, blocked=false;
+function message(t,w=false){$('message').textContent=t;$('message').className=w?'warn':''}
+function validate(data){
+ const m=new Map();
+ if(!Array.isArray(data)||!data.length)throw Error();
+ for(const a of data){
+  const card=ids.get(a.pair_id);
+  if(!card||m.has(a.pair_id)||a.mode!==mode||a.reviewer!==who||a.slot!==who||a.digest!==digest||
+   JSON.stringify(a.rows)!==JSON.stringify(scope(card))||!Object.hasOwn(labels,a.decision)||
+   typeof a.reason!=='string'||!a.reason.trim()||a.checked!==true||!a.utc.endsWith('Z')||isNaN(Date.parse(a.utc)))throw Error();
+  m.set(a.pair_id,a)
+ }
+ return m
+}
+function store(m){
+ if(blocked||localStorage.getItem(key)!==previous)throw Error();
+ const s=JSON.stringify([...m.values()]);localStorage.setItem(key,s);previous=s;answers=m
+}
+function el(tag,cls,t){const e=document.createElement(tag);e.className=cls;e.textContent=t;return e}
+function paintRow(r){
+ const e=el('div','row',''), cols=el('div','pair','');
+ e.append(el('div','desc','Satır '+r.row+'   ·   '+r.case+'   ·   '+r.info));
+ for(const [k,v] of [['Gerçek',r.real],['Yapay',r.fake]]){
+  const x=el('div','','');x.append(el('small','',k),el('div','word',v));cols.append(x)
+ }
+ e.append(cols);
+ const f=r.flags,h=[];
+ if(f.case)h.push('Başka bir okuma olabilir mi? '+f.case.map(([w,c])=>'“'+w+'” ('+c.toLocaleLowerCase('tr')+')').join(', ')+'.');
+ if(f.similar)h.push('Türkçe harfler sadeleşince benziyor → '+f.similar.join(', ')+'.');
+ if(f.name)h.push('Yapay kök tanıdığın bir sözcük veya isim mi?');
+ if(f.cluster)h.push('Üç ünsüz yan yana. Türkçede okunabiliyor mu?');
+ if(f.ending)h.push('Kökün sonu bir eke benziyor. Başka bir sözcüğün çekimi olabilir mi?');
+ if(h.length)e.append(el('div','hint',h.join(' ')));
+ return e
+}
+function cancel(){
+ pending='';$('actions').hidden=false;$('issue').hidden=true;$('note').value='';$('reason').value=''
+}
+function show(i){
+ current=(i+cards.length)%cards.length;cancel();
+ const c=cards[current], a=answers.get(c.pair_id), sample=!Object.keys(c.rows[0].flags).length;
+ $('finish').hidden=answers.size!==cards.length;
+ $('count').textContent=answers.size+' / '+cards.length+' kayıtlı';
+ $('num').value=current+1;$('num').max=cards.length;
+ $('total').textContent='/ '+cards.length;
+ $('progress').max=cards.length;$('progress').value=answers.size;
+ $('meta').textContent=c.pair_id+' · '+c.rows.length+' satır';
+ $('tag').textContent=sample?'Rastgele kontrol':'Yakından kontrol';
+ $('tag').className=sample?'tag sample':'tag';
+ $('roots').textContent=c.real+'   /   '+c.nonce;
+ $('source').textContent='Kaynakta “'+c.source+'” → '+c.real+' (ad) · UD Turkish GB '+c.ref;
+ $('rows').replaceChildren(...c.rows.map(paintRow));
+ $('target').replaceChildren(new Option('Kök veya kartın tamamı','Kart'),...c.rows.map(r=>new Option('Satır '+r.row,'Satır '+r.row)));
+ $('download').disabled=!answers.size;
+ message(a?'Kayıtlı kararın · '+labels[a.decision]+' · '+a.reason:'');
+ window.scrollTo(0,0)
+}
+function missing(){
+ const i=cards.findIndex(c=>!answers.has(c.pair_id));show(i<0?current:i)
+}
+function save(decision,reason){
+ const c=cards[current], a={mode,digest,slot:who,reviewer:who,pair_id:c.pair_id,rows:scope(c),checked:true,decision,reason,utc:new Date().toISOString()};
+ try{store(new Map(answers).set(c.pair_id,a))}
+ catch{return message('Kaydedilemedi. Aynı formu başka sekmede açtıysan önce onu kontrol et. JSONL yedeğini indir.',true)}
+ last=current;
+ const offset=cards.findIndex((_,j)=>!answers.has(cards[(current+1+j)%cards.length].pair_id));
+ show(offset<0?current:current+1+offset);
+ if(offset>=0)message('Önceki kart kaydedildi · '+labels[decision])
+}
+$('accept').onclick=()=>save('accept','Kök çifti ve gösterilen satırlar uygun.');
+for(const d of ['unsure','reject'])$(d).onclick=()=>{
+ pending=d;$('choice').textContent=labels[d];$('actions').hidden=true;$('issue').hidden=false;$('reason').focus()
+};
+$('save').onclick=()=>{
+ const why=[$('reason').value,$('note').value.trim()].filter(Boolean).join(' · ');
+ if(!pending||!why)return message('Gerekçe seç veya bir not yaz.',true);
+ save(pending,$('target').value+' · '+why)
+};
+$('cancel').onclick=cancel;
+$('prev').onclick=()=>{const dest=last!==null&&last!==current?last:current-1;last=null;show(dest)};
+$('next').onclick=()=>{last=null;show(current+1)};
+$('missing').onclick=()=>{last=null;missing()};
+$('num').onchange=()=>{last=null;let n=+$('num').value;show(Number.isInteger(n)&&n>=1&&n<=cards.length?n-1:current)};
+$('download2').onclick=$('download').onclick=()=>{
+ if(!answers.size)return;
+ const a=document.createElement('a');a.download='D015-Kisa-'+who+'.jsonl';
+ a.href=URL.createObjectURL(new Blob([[...answers.values()].map(x=>JSON.stringify(x)).join('\n')+'\n'],{type:'application/x-ndjson'}));
+ a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)
+};
+$('load').onclick=()=>$('file').click();
+$('file').onchange=async()=>{
+ try{
+  const m=validate((await $('file').files[0].text()).trim().split(/\r?\n/).map(s=>JSON.parse(s)));
+  for(const [k,v] of answers)if(JSON.stringify(v)!==JSON.stringify(m.get(k)))throw Error();
+  store(m);last=null;missing()
+ }catch{message('Yüklenemedi. Yalnız kendi kısa form yedeğini kullan. Çakışan kayıtların üzerine yazılmaz.',true)}
+ $('file').value=''
+};
+try{previous=localStorage.getItem(key);if(previous!==null)answers=validate(JSON.parse(previous));missing()}
+catch{blocked=true;show(0);$('actions').hidden=true;alert('Kayıt alanı okunamadı. Dosyayı normal bir tarayıcı penceresinde aç. Mevcut yedeğini koru.')}
+</script>
+</body></html>

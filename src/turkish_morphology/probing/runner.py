@@ -70,9 +70,16 @@ def evaluate(run: Path, output: Path, cache: Path | None = None):
     layers = {}
     if cache is not None:
         handoff, layers = load_cache(cache, manifest, config, records, handoff)
+    matrices = {("berturk", i): layers[i] for i in sorted(layers)}
+    score_plans(run, output, manifest, config, records, handoff, matrices, started,
+                "pilot_with_cache" if cache else "baselines_only", sha256(cache) if cache else None)
+
+
+def score_plans(run, output, manifest, config, records, handoff, matrices, started, scope, cache_digest):
+    """Run each baseline once and every encoder layer on the same ordered IDs."""
     rows = {r["id"]: r for r in records}
     positions = {i: j for j, i in enumerate(handoff["cache_ids"])}
-    models = [(name, None) for name in BASELINES] + [("berturk", i) for i in sorted(layers)]
+    models = [(name, None) for name in BASELINES] + list(matrices)
     output.mkdir(parents=True, exist_ok=False)
     _save(output / "retained.json", handoff)
     selected, jobs = [], []
@@ -81,7 +88,7 @@ def evaluate(run: Path, output: Path, cache: Path | None = None):
             for model, layer in models:
                 plan = dict(run_id=manifest["run_id"], feature=feature, model=model,
                             layer=layer, seed=seed)
-                fitted, info = _fit(plan, task, rows, positions, layers.get(layer), config["probe"])
+                fitted, info = _fit(plan, task, rows, positions, matrices.get((model, layer)), config["probe"])
                 selected.append(info)
                 if fitted is not None:
                     jobs.append((plan, fitted))
@@ -94,7 +101,7 @@ def evaluate(run: Path, output: Path, cache: Path | None = None):
             groups = {}
             for group in ("dev_real", "dev_nonce", "test_real", "test_nonce"):
                 predictions = _predict(plan, fitted, task["ids"][group], rows, positions,
-                                       layers.get(plan["layer"]))
+                                       matrices.get((plan["model"], plan["layer"])))
                 groups[group] = score_group(handoff, records, predictions, group=group, **plan)
                 for p in predictions:
                     print(json.dumps(p, ensure_ascii=False), file=out)
@@ -105,9 +112,9 @@ def evaluate(run: Path, output: Path, cache: Path | None = None):
     artifacts = ("retained.json", "selection.json", "predictions.jsonl", "metrics.json")
     _save(output / "evaluation.json", {
         "run_id": manifest["run_id"], "status": "partial" if len(jobs) < len(selected) else "scored",
-        "scope": "pilot_with_cache" if cache else "baselines_only",
+        "scope": scope,
         "manifest_sha256": sha256(run / "manifest.json"),
-        "cache_sha256": sha256(cache) if cache else None,
+        "cache_sha256": cache_digest,
         "artifacts": {name: sha256(output / name) for name in artifacts},
         "code": git_state(Path(__file__).resolve().parent),
         "packages": {pkg: version(pkg) for pkg in ("numpy", "scikit-learn", "scipy")},

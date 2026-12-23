@@ -7,10 +7,10 @@ import json
 from pathlib import Path
 
 from ..experiments import git_state, sha256
-from .handoff import pilot_handoff
+from .handoff import check_matched_bundles, pilot_handoff
 from .pilot import support
 from .pilot_support import eligible_partitions
-from .review import compare, make_forms, verify_candidates
+from .review import compare, make_forms, review_evidence, verify_candidates
 from .validation import load_jsonl, validate_records
 
 
@@ -40,7 +40,7 @@ def partition(records, report, sources, *, seed, dev, test):
         raise ValueError("Incomplete reviews or unresolved disagreements")
     keep = [r for r in records if r["id"] not in report["excluded_ids"]]
     if any(report["outcomes"][r["id"]] != "accept" for r in keep):
-        raise ValueError("Every retained observation needs two human acceptances")
+        raise ValueError("Every retained observation needs unanimous human acceptance")
     if type(seed) is not int or seed < 0:
         raise ValueError("Expected a nonnegative split seed")
     # Stable across Python versions. No evaluation metrics enter the ranking.
@@ -77,15 +77,39 @@ def partition(records, report, sources, *, seed, dev, test):
     return dataset, audit
 
 
+def exploratory_subset(records, digest, logs, report):
+    """Keep intact, unanimously supported pairs without changing any votes."""
+    if len(logs) != 3 or report["paired_votes"] != len(records):
+        raise ValueError("Exploration requires three complete independent logs")
+    check_matched_bundles(records)
+
+    def bundle(row):
+        return row["pair_id"], tuple(sorted(row["features"].items()))
+
+    outcomes = report["outcomes"]
+    blocked = {bundle(r) for r in records if outcomes[r["id"]] != "accept"}
+    kept = [r for r in records if bundle(r) not in blocked]
+    if not kept:
+        raise ValueError("No unanimously supported pairs remain")
+    check_matched_bundles(kept)
+    ids = {r["id"] for r in kept}
+    omitted = {i: ("paired exclusion" if status == "accept" else status)
+               for i, status in outcomes.items() if i not in ids}
+    subset = compare(kept, digest, *([v for v in log if v["example_id"] in ids] for log in logs))
+    return kept, subset, omitted
+
+
 def run(args):
     manifest, records = verify_candidates(args.pilot, args.raw, args.config, args.sources)
     digest = manifest["file_sha256"]["candidates.jsonl"]
     if args.action == "forms":
-        make_forms(records, digest, args.output)
-        return {"blank_forms": 2, "examples": len(records), "candidate_sha256": digest}
+        evidence = review_evidence(args.pilot, args.raw / "tr_gb-ud-test.conllu")
+        make_forms(records, digest, args.output, args.reviewers, evidence=evidence)
+        return {"blank_forms": args.reviewers, "examples": len(records), "candidate_sha256": digest}
 
     hashes = [sha256(path) for path in args.logs]
-    report = compare(records, digest, *(load_jsonl(path) for path in args.logs))
+    logs = [load_jsonl(path) for path in args.logs]
+    report = compare(records, digest, *logs)
     if [sha256(path) for path in args.logs] != hashes:
         raise ValueError("Review log changed during verification")
     report.update(candidate_sha256=digest, review_sha256=hashes)
@@ -96,8 +120,17 @@ def run(args):
     if not args.protocol_ref.strip():
         raise ValueError("Expected a reference to the agreed pilot protocol")
     sources = json.loads(args.sources.read_text(encoding="utf-8"))
-    dataset, audit = partition(records, report, sources, seed=args.seed,
+    exploratory = args.action == "explore"
+    selected = report
+    if exploratory:
+        records, selected, omitted = exploratory_subset(records, digest, logs, report)
+    dataset, audit = partition(records, selected, sources, seed=args.seed,
                                dev=args.dev_pairs, test=args.test_pairs)
+    if exploratory:
+        audit.update(scope="exploratory-consensus-only", omitted=omitted,
+                     selected_counts=selected["counts"])
+        for row in dataset:
+            row["notes"] = "Exploratory consensus subset only. Original votes and omissions in review.json and split.json."
     args.output.mkdir(parents=True, exist_ok=False)
     path = args.output / "dataset.jsonl"
     with path.open("x", encoding="utf-8", newline="\n") as out:
@@ -120,16 +153,19 @@ def run(args):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="action", required=True)
-    for action in ("forms", "compare", "freeze"):
+    for action in ("forms", "compare", "freeze", "explore"):
         cmd = commands.add_parser(action)
         cmd.add_argument("pilot", type=Path)
-        if action != "forms":
-            cmd.add_argument("logs", type=Path, nargs=2)
+        if action == "forms":
+            cmd.add_argument("--reviewers", type=int, choices=(2, 3), default=2)
+        else:
+            cmd.add_argument("logs", type=Path, nargs=3 if action == "explore" else "+",
+                             help="Independent JSONL exports (three for exploration, two or three otherwise)")
         cmd.add_argument("--output", type=Path, required=True)
         cmd.add_argument("--config", type=Path, default=Path("configs/pilot_roots.json"))
         cmd.add_argument("--sources", type=Path, default=Path("data/source_registry.json"))
         cmd.add_argument("--raw", type=Path, default=Path("data/raw"))
-        if action == "freeze":
+        if action in ("freeze", "explore"):
             cmd.add_argument("--seed", type=int, required=True)
             cmd.add_argument("--dev-pairs", type=int, required=True)
             cmd.add_argument("--test-pairs", type=int, required=True)

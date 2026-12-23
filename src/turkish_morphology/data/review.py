@@ -11,6 +11,8 @@ from ..experiments import sha256
 from .pilot import build, review_template
 from .validation import load_jsonl
 
+SLOTS = ("A", "B", "C")
+
 
 def verify_candidates(directory: Path, raw: Path, config: Path, registry: Path):
     """Replay generation and every source query, including rejected attempts."""
@@ -27,12 +29,59 @@ def verify_candidates(directory: Path, raw: Path, config: Path, registry: Path):
     return manifest, load_jsonl(directory / "candidates.jsonl")
 
 
-def make_forms(records, digest, output):
-    """Write two portable blank forms. Keep both generated labels and votes out."""
+def review_evidence(pilot: Path, corpus: Path):
+    """Project verified logs onto per-pair evidence, without the analysis key."""
+    pairs = {}
+    by_token = {}
+    for item in load_jsonl(pilot / "inventory.jsonl"):
+        pairs[item["pair_id"]] = pair = {
+            "lemma": item["lemma"], "nonce": item["nonce"],
+            "sentence": item["sentence_id"], "token": item["token_id"],
+            "attempts": [], "excluded": {}, "checks": {},
+        }
+        by_token[pair["sentence"], pair["token"]] = pair
+
+    sentence = None
+    for line in corpus.read_text(encoding="utf-8-sig").splitlines():
+        if line.startswith("# sent_id = "):
+            sentence = line.split(" = ", 1)[1]
+        fields = line.split("\t")
+        if len(fields) == 10 and fields[0].isdigit():
+            pair = by_token.get((sentence, int(fields[0])))
+            if pair:
+                if fields[2] != pair["lemma"] or fields[3] != "NOUN":
+                    raise ValueError("Source noun mismatch")
+                pair["form"] = fields[1]
+    if any("form" not in pair for pair in pairs.values()):
+        raise ValueError("Missing source token")
+    for row in load_jsonl(pilot / "attempts.jsonl"):
+        pairs[row["pair_id"]]["attempts"].append({
+            k: row[k] for k in ("attempt", "nonce", "rejection", "hits")
+        })
+    for row in load_jsonl(pilot / "exclusions.jsonl"):
+        group = pairs[row["pair_id"]]["excluded"].setdefault(row["reason"], [])
+        label = " / ".join(row["surfaces"][k] for k in ("real", "nonce"))
+        if label not in group:
+            group.append(label)
+    for row in load_jsonl(pilot / "screening.jsonl"):
+        checks = pairs[row["pair_id"]]["checks"]
+        check = checks.setdefault(row["example_id"] or "root", {"query": row["query"]})
+        check[row["source_id"]] = row["hits"]
+    return pairs
+
+
+def make_forms(records, digest, output, reviewers=2, *, evidence=None):
+    """Write one portable blank form per independent reviewer."""
+    if reviewers not in (2, 3):
+        raise ValueError("Expected two or three reviewers")
     page = files("turkish_morphology").joinpath("resources/review.html").read_text(encoding="utf-8")
-    data = json.dumps(review_template(records), ensure_ascii=False).replace("<", r"\u003c")
+    def embedded(value):
+        return json.dumps(value, ensure_ascii=False).replace("<", r"\u003c")
+
+    data = embedded(review_template(records))
+    page = page.replace("__EVIDENCE__", embedded(evidence or {}))
     output.mkdir(parents=True, exist_ok=False)
-    for slot in ("A", "B"):
+    for slot in SLOTS[:reviewers]:
         html = page.replace("__SLOT__", slot).replace("__DIGEST__", digest).replace("__ROWS__", data)
         (output / f"review-{slot}.html").write_text(html, encoding="utf-8")
 
@@ -56,7 +105,7 @@ def _log(entries, expected, digest):
         if reviewer is not None and reviewer != name:
             raise ValueError("Mixed reviewers within one log")
         reviewer = name
-        if entry.get("slot") not in ("A", "B") or (slot and slot != entry["slot"]):
+        if entry.get("slot") not in SLOTS or (slot and slot != entry["slot"]):
             raise ValueError("Expected one form slot per review log")
         slot = entry["slot"]
         stamp = entry["timestamp_utc"]
@@ -72,33 +121,39 @@ def _log(entries, expected, digest):
     return reviewer, slot, votes
 
 
-def compare(records, digest, first, second):
+def compare(records, digest, *logs):
+    if len(logs) not in (2, 3):
+        raise ValueError("Supply two or three review logs")
     by_id = {r["id"]: r for r in records}
-    left, slot_a, a = _log(first, by_id, digest)
-    right, slot_b, b = _log(second, by_id, digest)
-    if left and right and left.casefold() == right.casefold():
-        raise ValueError("Two distinct reviewers required")
-    if slot_a and slot_a == slot_b:
-        raise ValueError("Expected independent A and B forms")
+    parsed = [_log(entries, by_id, digest) for entries in logs]
+    reviewers = [name for name, _, _ in parsed]
+    names = [name.casefold() for name in reviewers if name]
+    slots = [slot for _, slot, _ in parsed if slot]
+    if len(set(names)) != len(names):
+        raise ValueError("Expected distinct reviewers")
+    if len(set(slots)) != len(slots):
+        raise ValueError("Expected independent forms")
+    ballots = [votes for _, _, votes in parsed]
     outcomes = {}
     paired_votes = same_vote = same_analysis = 0
     for key, row in by_id.items():
-        if key not in a or key not in b:
+        if any(key not in votes for votes in ballots):
             outcomes[key] = "missing"
             continue
         paired_votes += 1
         fields = ("segments", "morphemes", "features")
-        equal = all(a[key][f] == b[key][f] for f in fields)
-        same_analysis += int(equal and bool(a[key]["segments"]))
-        x, y = a[key]["decision"], b[key]["decision"]
-        same_vote += int(x == y)
-        if x != y:
+        first = ballots[0][key]
+        equal = all(votes[key][f] == first[f] for votes in ballots[1:] for f in fields)
+        same_analysis += int(equal and bool(first["segments"]))
+        decisions = {votes[key]["decision"] for votes in ballots}
+        same_vote += int(len(decisions) == 1)
+        if len(decisions) != 1:
             outcomes[key] = "disagreement"
-        elif x == "unsure":
+        elif "unsure" in decisions:
             outcomes[key] = "unsure"
-        elif x == "reject":
+        elif "reject" in decisions:
             outcomes[key] = "reject"
-        elif not equal or any(a[key][f] != row[f] for f in fields):
+        elif not equal or any(first[f] != row[f] for f in fields):
             outcomes[key] = "analysis_mismatch"
         else:
             outcomes[key] = "accept"
@@ -110,7 +165,7 @@ def compare(records, digest, first, second):
     excluded = [r["id"] for r in records if bundle(r) in rejected]
     pending = {k: v for k, v in outcomes.items() if v not in ("accept", "reject")}
     return {
-        "reviewers": [left, right], "entries": [len(a), len(b)],
+        "reviewers": reviewers, "entries": [len(votes) for votes in ballots],
         "paired_votes": paired_votes, "same_vote": same_vote, "same_analysis": same_analysis,
         "counts": dict(Counter(outcomes.values())), "pending": pending,
         "excluded_ids": excluded, "outcomes": outcomes,

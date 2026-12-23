@@ -85,3 +85,56 @@ ML tests, literature/source records and paper methods. Only illustrative and
 synthetic software fixtures were examined; no main-test results were inspected
 and no earlier research results were changed. Real pilot delivery still
 depends on #6. Evidence and limits: [FATMANUR_HANDOFF.md](FATMANUR_HANDOFF.md).
+
+## D012 · 2026-12-20 · Exploratory consensus pilot
+
+Samet requested an exploratory integration run. Before scoring, Codex chose
+split seed 42 and 8/2/2 whole pairs for train/dev/test. Use all three complete
+logs from the original inventory. Keep a matched feature bundle only when
+all reviewers accept both sides with the same full analyses as the key.
+Defer the other bundles symmetrically and keep all original disagreements.
+No automatic expansion rows enter the run. The separate extension inventory
+and its attempted families remain reserved for the main-test overlap audit.
+
+Use the existing pilot configuration, real training rows and real development
+macro-F1 for regularization. For each task report the layer with the highest
+mean real development macro-F1 over the configured seeds, breaking ties by
+lower layer number. Evaluate the two baselines on the same eligible IDs.
+The gap is real minus nonce test macro-F1. Repeated deterministic seeds
+provide no split uncertainty estimate. A consensus subset can favor easier
+items. This integration run cannot settle the main research question.
+
+The team protocol decision, disputed forms and extension release remain
+open. The strict freeze command continues to require resolved reviews.
+
+## D013 · 2026-12-21 · Pilot inventory and exploratory model comparison
+
+Record the team's reported pool review separately from per-row evidence.
+The [receipt](../data/pilot-extension-v1.receipt.json) identifies the replayed
+1,632-row inventory. All rows remain unassigned. Preserve raw votes and hold
+flags. Exclude attempted pilot families from later main-test selection.
+
+Extend the D012 procedure to mBERT and XLM-R on the same existing split.
+Intersect eligible paired IDs across the three tokenizers before any fitting.
+Apply D012 selection per model and task, with both baselines on that same
+intersection. Prior BERTurk test results are known. This is exploratory.
+See the [run instructions](MATRIX.md). Formal protocol approval is outstanding.
+
+## D014 · 2026-12-21 · Expanded pilot
+
+Samet reported joint team acceptance of all 1,632 pilot forms, including
+the 50 reference resolutions and the nonce stems sahem and ocotüs. The
+private joint record identifies the original review team. No additional
+individual votes are inferred. The raw 328-row logs and staging inventory
+remain unchanged. Keep the original twelve D012 assignments. Sort the 24
+new pair IDs by SHA-256 of "42:" followed by the ID. Use the first three
+for development, the next three for test and the rest for training.
+Check full class and training bundle coverage before scoring.
+
+Reuse D013 selection with five seeds and all encoder layers. Use 2,000
+paired family bootstrap draws (seed 42) on fixed selected predictions.
+Average scores over seeds within each draw. Report invalid draws separately
+and percentile limits conditional on full support. Summarize uncertainty
+descriptively. The two earlier test pairs are already known.
+Use seed 42 for secondary controls and keep their results separate.
+The expanded run does not establish an independent main test.

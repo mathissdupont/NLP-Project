@@ -87,10 +87,11 @@ def choose_nonce(root, pair_id, seed, indexes, used, attempts):
     raise ValueError(f"No match for {pair_id}. Replace the pair and version the inputs.")
 
 
-def generate(config, roots, indexes):
-    used = set(roots)
+def generate(config, roots, indexes, *, panel=PANEL, pair_offset=0, reserved=()):
+    """Generate paired analyses. A null panel keeps every unambiguous bundle."""
+    used = set(roots).union(reserved)
     inventory, attempts, records, exclusions = [], [], [], []
-    for i, (root, token) in enumerate(zip(roots, config["tokens"], strict=True), 1):
+    for i, (root, token) in enumerate(zip(roots, config["tokens"], strict=True), pair_offset + 1):
         pair_id = f"pilot-{i:03}"
         nonce, nonce_forms = choose_nonce(root, pair_id, config["seed"], indexes, used, attempts)
         used.add(nonce)
@@ -104,7 +105,7 @@ def generate(config, roots, indexes):
         for key in forms["real"]:
             surfaces = {kind: items[key]["surface"] for kind, items in forms.items()}
             ambiguous = any(counts[k][s] > 1 for k, s in surfaces.items())
-            if ambiguous or key not in PANEL:
+            if ambiguous or (panel is not None and key not in panel):
                 exclusions.append({
                     "pair_id": pair_id, "bundle": key, "surfaces": surfaces,
                     "reason": "ambiguous" if ambiguous else "outside-panel",

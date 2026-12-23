@@ -35,4 +35,4 @@ turkish-morphology = "turkish_morphology.cli:main"
 where = ["src"]
 
 [tool.setuptools.package-data]
-turkish_morphology = ["resources/*.json", "resources/*.html"]
+turkish_morphology = ["resources/*.json", "resources/*.html", "publication/*.html"]

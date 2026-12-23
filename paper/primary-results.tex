@@ -1,0 +1,28 @@
+On nonce nouns, the character classifier achieved 1.000 macro-F1 on
+noun number. It also led on possession and possessor person. XLM-R had
+the highest nonce score on case and possessor number. In particular,
+BERTurk's 0.993 on real case dropped to 0.871 on nonce case. All three
+encoders exceeded the character baseline on nonce case in this split.
+
+\begin{center}\small
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{llcrrrr}
+\toprule
+Task & Method & Layer & Real & Nonce & $\Delta$ & Paired range\\
+\midrule
+\tableinput primary-table.tex
+\bottomrule
+\end{tabular}
+\end{center}
+{\small\textbf{Table 1.} Test macro-F1 and signed transfer gaps. Each side has
+133 forms, or 98 for possessor tasks. Values are rounded after computing
+differences. Positive gaps indicate lower performance on nonce inputs.}
+
+\subsection{Where uncertainty enters}
+The selected gaps were identical across the five solver seeds. They
+varied under family resampling. For example, the XLM-R gap for possessor
+person was 0.238 with a paired range of $[-0.029,0.365]$. A total of
+21 draws lacked full person support and were omitted for that task.
+All 2,000 draws were valid for each other task. Equal scores for the
+majority baseline follow from matched labels on the two sides. Its
+case score of 0.049 shows why gaps require absolute scores for interpretation.

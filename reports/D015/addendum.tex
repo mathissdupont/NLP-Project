@@ -1,0 +1,78 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,booktabs,graphicx,xcolor}
+\usepackage[margin=23mm,footskip=11mm]{geometry}
+\usepackage[hidelinks]{hyperref}
+\definecolor{fir}{HTML}{11584F}
+\definecolor{ink}{HTML}{182D32}
+\definecolor{mist}{HTML}{EAF4F0}
+\definecolor{rust}{HTML}{953D1F}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt}
+\setlength{\emergencystretch}{4em}
+\raggedright
+\pagestyle{empty}
+\newcommand{\mast}[2]{{\small\bfseries\color{fir}#1\hfill #2}\par
+\vspace{-6pt}\textcolor{fir}{\rule{\linewidth}{0.8pt}}\par}
+\newcommand{\head}[1]{{\LARGE\bfseries #1\par}\vspace{2pt}}
+\newcommand{\sub}[1]{\par\vspace{4pt}{\large\bfseries\color{fir}#1\par}}
+\newcommand{\boxnote}[1]{\par\begingroup\setlength{\fboxsep}{10pt}\colorbox{mist}{\parbox{\dimexpr\linewidth-20pt\relax}{\raggedright #1}}\par\endgroup}
+\newcommand{\foot}[1]{\vfill{\small\color{fir}\hrule\vspace{6pt}#1\par}}
+\newcommand{\tabstart}{\renewcommand{\arraystretch}{1.17}\small}
+\renewcommand{\baselinestretch}{1.07}\begin{document}
+\color{ink}
+\mast{TURKISH MORPHOLOGY \quad / \quad D015}{RESEARCH SUPPLEMENT \quad S1}
+\head{How stable is the case result?}
+\boxnote{\textbf{Exploratory follow-up.} The course study left two questions open. How strongly does one root family influence the result? Does performance fall on unfamiliar affix sequences when both probes receive the same number of training items? All outcomes on this page use the previously inspected D014 test.}
+\sub{Weighting the five test families equally}
+At BERTurk layer 2, pooled real and nonce case macro-F1 were .993 and .871. Two families provided 100 of 133 items per condition. We recomputed the six-class score separately on each side of each pair at seed 42. Every side contained every case.
+
+{\tabstart\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrr@{}}
+\toprule
+Family & 009 & 010 & 020 & 024 & 029\\
+\midrule
+Forms per side & 56 & 44 & 8 & 13 & 12\\
+Real minus nonce & .077 & .070 & .000 & .689 & .000\\
+\bottomrule\end{tabular*}\par}
+The average difference was .167 (sample SD .294). Family 024 alone contributed .689 of the .836 summed differences. The other four averaged .037. We retained all five. The latter calculation illustrates leverage and does not define an exclusion rule.
+\sub{Controlling training size and probe selection}
+The original composition diagnostic changed the test set, training size and selection environment. We restricted comparisons to the same 20 nonce items spanning seven bundles. With BERTurk, performance was .924 under the original training regime. Withholding bundles yielded .733 after layer reselection and .906 at the original layer.
+
+We then sampled 20 subsets without replacement within each draw from 550 eligible real training words, requiring all seven test bundles. Each draw matched the fixed withheld training set in size (362) and counts per case. We held the layer and inverse regularization $C$ constant within each row. Scores are six-class macro-F1.
+
+{\tabstart\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrr@{}}
+\toprule
+Probe & Layer & $C$ & Familiar (mean $\pm$ SD) & Withheld & Difference\\
+\midrule
+BERTurk & 2 & .01 & $.900 \pm .020$ & .906 & $-.006$\\
+mBERT & 5 & 1 & $.863 \pm .041$ & .823 & .040\\
+XLM-R & 1 & 1 & $.883 \pm .036$ & .667 & .217\\
+Character 1--4 & --- & 1 & $.829 \pm .072$ & .318 & .511\\
+Character 1--4 & --- & 10 & $.887 \pm .092$ & .845 & .042\\
+\bottomrule\end{tabular*}\par}
+The second character row uses the withheld regime's development choice in both arms. The first uses the original development choice. This sensitivity makes any ranking conditional on regularization. Draws overlap, share one test set and vary in training roots. Their SD describes training variation. It cannot quantify uncertainty across new families. The XLM-R difference motivates a counterbalanced follow-up.
+\foot{21 December 2026 \hfill D014 run 20261221T150517354489Z-24a78dd6}
+\newpage
+\mast{TURKISH MORPHOLOGY \quad / \quad D015}{PROSPECTIVE DESIGN \quad S2}
+\head{Separating root novelty from bundle novelty}
+\boxnote{\textbf{Proposed primary test.} Fit a linear case probe on real nouns. For each held-out pair, subtract nonce macro-F1 from real macro-F1 on the same 30 bundles. Average over 120 pairs. Use frozen BERTurk layer 2 and mean subword pooling. No D015 classifier has been trained or scored.}
+\sub{What the candidate audit establishes}
+The generator proposed 280 new real--nonce pairs, preserving vowels, word length and endings. It excluded historical stems and surfaces and screened against UD Turkish GB, UD Turkish BOUN training data and the Zemberek lexicon. Zeyrek returned the target reading for all 8,400 real forms and no reading for the 8,400 retained nonce forms. It returned multiple readings for 2,544 real forms. Zeyrek shares lexical resources with Zemberek. Misses cannot establish pretraining novelty.
+
+{\tabstart\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrr@{}}
+\toprule
+Mean subwords per form & BERTurk & mBERT & XLM-R\\
+\midrule
+Real & 2.42 & 3.95 & 2.79\\
+Nonce & 3.64 & 4.31 & 3.56\\
+\bottomrule\end{tabular*}\par}
+All 50,400 tokenizer alignments passed. Segmentation already differs across conditions. We will report errors by suffix count, fragmentation and independent corpus frequency. Conditioning on segmentation may remove part of the contrast itself.
+\sub{What remains to be decided}
+Two independent reviewers will check the proposed analyses, ambiguity, lexical collisions and plausible pronunciation. A Turkish linguist should audit related stems and competing readings before assignment. Subject to review, select 240 intact pairs by a seeded rule and allocate 96/24/120 to training, development and test. This yields 14,400 forms, five per case per stem. Test labels remain outside probe selection.
+
+At SD .30, a two-sided paired $t$ test at .05 requires 113 independent pairs for 80\% power at a difference of .08. With 120 pairs, power is .826 at .08 but .441 at .05. At SD .35 the .08 target requires 153 pairs. These planning assumptions require review.
+\sub{Secondary comparison on identical roots}
+Two probes will see the same 96 training roots and six common bundles per root. Each also sees one of two disjoint twelve-bundle panels, balanced by case, number, possessor and suffix count in the margins. For every test item in either panel, compare the probe trained on its bundle with the other probe. Hold hyperparameters fixed. This contrasts bundle exposure within a constrained inventory of regular Turkish nouns.
+\foot{Protocol proposal only \hfill See docs/D015.md for references, eligibility and analysis rules.}
+\end{document}

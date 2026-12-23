@@ -1,125 +1,212 @@
-\documentclass[11pt]{article}
+\documentclass[11pt,a4paper]{article}
 \usepackage[T1]{fontenc}
 \usepackage[utf8]{inputenc}
-\usepackage{lmodern}
-\usepackage[margin=1in]{geometry}
-\usepackage{booktabs}
-\usepackage{natbib}
-\usepackage{seqsplit}
+\usepackage{lmodern,booktabs,natbib,graphicx,xcolor}
+\usepackage[margin=24mm]{geometry}
 \usepackage[hidelinks]{hyperref}
-
-\title{Do Language Models Learn Turkish Morphology\\Compositionally or Lexically?}
-\author{NLP Course Project Team\\
-Halil Abac\i{}, Fatmanur Bulut, Samet \"{U}nsal}
-\date{Working manuscript --- empirical study pending}
-
+\definecolor{fir}{HTML}{10584F}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlength{\emergencystretch}{3em}
+\raggedbottom
+\newcommand{\mast}[1]{\textcolor{fir}{\small\bfseries TURKISH MORPHOLOGY\hfill #1}\par
+\vspace{-4pt}\textcolor{fir}{\rule{\linewidth}{0.7pt}}\par}
+\newcommand{\rid}{\texttt{20261221T150517354489Z-24a78dd6}}
+\makeatletter\let\tableinput\@@input\makeatother
 \begin{document}
-\maketitle
+\mast{NLP COURSE PROJECT \quad 21 DEC 2026}
+{\huge\bfseries Can Turkish suffixes be decoded\\[3pt]when the root changes?\par}
+{\large\color{fir}A matched pilot with BERTurk, mBERT and XLM-R\par}
+\textbf{Course team}\quad Halil Abac{\i}, Fatmanur Bulut, Samet \"Unsal\\
+{\small Exploratory study $\cdot$ D014 $\cdot$ Alphabetical order by surname}
+\section*{Abstract}
+We tested how much information about Turkish noun inflection can be read
+from frozen word representations when a familiar root is replaced by an
+invented partner. We constructed 1,632 forms from 36 root pairs and trained
+linear probes on 550 real forms. On the nonce test forms a character
+1--4-gram classifier outscored all three encoders on noun number,
+presence of possession and possessor person. All three encoders exceeded
+the character baseline on case, with macro-F1 scores of 0.855--0.880
+against 0.797. Performance varied by feature and root family. The five
+test pairs include two previously examined pairs, so the study provides
+exploratory evidence for decodability under a controlled root change.
+\section{A paired question}
+Consider \textit{kutular{\i}m{\i}zdan} (from our boxes). Replacing
+\textit{kutu} with the screened nonce stem \textit{gupu} yields
+\textit{gupular{\i}m{\i}zdan}. The suffixes still mark plural number, a
+first-person plural possessor and ablative case. A classifier could recover
+these labels from the word ending alone. How much can a frozen language
+model reveal, and how much can a character classifier recover from
+the same training words?
 
-\begin{abstract}
-This manuscript is a structural draft. The planned study compares morphological
-feature accessibility across frozen BERTurk, mBERT, and XLM-R representations
-using real and screened nonce roots. Dataset construction, experiments, and
-empirical conclusions remain to be completed.
-\end{abstract}
+We measure transfer to real and nonce members of held-out root pairs.
+A secondary diagnostic also withholds certain combinations of suffixes.
+The tasks distinguish success on familiar endings from success on new
+sequences built from familiar components.
+\section{Relation to earlier work}
+\citet{ismayilzada2025morphology} examine morphological compositionality
+in language models. Our prediction unit is a feature of an isolated noun.
+Sensitivity to lemma overlap in inflection experiments
+\citep{goldman-etal-2022-un} motivates keeping families together.
+Following the control-task logic of \citet{hewitt2019control}, we also
+measure whether a classifier can fit arbitrary labels. Probing performance
+depends on the decoder \citep{pimentel2020probing}. It cannot establish
+that a model uses a grammatical rule in context.
 
-\section{Introduction}
-% Shared: motivation, RQ1--RQ5, scope, and evidence-backed contributions.
+\newpage
+\mast{02 \quad DATA AND REVIEW}
+\section{Building matched word forms}
+We took noun lemmas from the Turkish GB treebank in Universal Dependencies
+\citep{udgb}. We generated regular forms in the order number, possessive
+agreement and case. The generator recalculates vowel harmony and consonant
+voicing at each boundary. It does not cover all stem alternations. Each
+paradigm starts with 84 combinations of two numbers, seven possession states
+and six cases. If two analyses in a paradigm produce the same surface,
+we omit the bundle on both sides before sampling. Ambiguity between
+different lexemes can still remain.
 
-\section{Related Work}
-Morphological compositional generalization has been studied for Turkish and
-Finnish by \citet{ismayilzada2025morphology}. Probing methodology must account
-for classifier capacity and the limits of decoding-based interpretation
-\citep{hewitt2019control,pimentel2020probing}.
-% Shared: expand and critically compare related work before claiming novelty.
-Fixed-feature BERT experiments motivate comparing encoder layers
-\citep[\S5.3]{devlin2019bert}. Multilingual transfer and vocabulary overlap
-are distinct measurements \citep[\S3]{pires2019multilingual}. Learned subword
-segmentation \citep[\S3]{sennrich2016subword} supplies computational units;
-we do not assume those units coincide with linguistic morphemes.
+Nonce construction changes consonants immediately preceding vowels while
+retaining vowel sequences. We checked candidate forms against the
+treebank and Zemberek's master dictionary \citep{zemberek}. No exact
+nonce matches survived screening. Unobserved uses, proper names and
+pretraining exposure remain possible.
 
-\section{Dataset and Morphological Validation}
-% Halil: sources, licenses, nonce screening, regularity restrictions, labels,
-% independent review, exclusions, sample counts, and frozen split manifests.
+\subsection{What the team reviewed}
+Three review exports cover the first 328 forms. Of these, 278 had
+matching acceptances and reference analyses, 24 had decision disagreements
+and 26 had analysis differences. The team reported joint acceptance of
+the 50 reference resolutions and both disputed stems, \textit{sahem}
+and \textit{ocot\"us}. This decision covered the 1,304 additional forms,
+including 128 held for those stems. Individual votes are available only
+for the first 328. We retain the original disagreements and make no
+independent agreement claim about the extension.
 
-\section{Experimental Protocol}
-\subsection{Models and Representations}
-\paragraph{Implementation status.}
-This is a methods draft for Issues \#8 and \#21. The extractor supports the
-isolated-word protocol. The pilot/main dataset releases, full experiment matrix,
-and scientific cross-review remain pending. Fixture extraction verifies software
-behavior and does not establish morphological generalization.
+\begin{center}
+\begin{tabular}{lrrrrr}
+\toprule
+Partition & Pairs & Real & Nonce & Possessed per side & Fit rows\\
+\midrule
+Train & 26 & 550 & 550 & 387 & 550\\
+Development & 5 & 133 & 133 & 99 & 0\\
+Test & 5 & 133 & 133 & 98 & 0\\
+\bottomrule
+\end{tabular}
+\end{center}
+The inventory contains 1,632 distinct forms. We retained the earlier
+12 family assignments and assigned 24 additional pairs by deterministic
+hash ranking with seed 42. No family crossed partitions. Each evaluation
+bundle occurred in real training data in the primary comparison.
 
-\paragraph{Checkpoints.}
-The configured models are \texttt{dbmdz/bert-base-turkish-cased},
-\texttt{google-bert/bert-base-multilingual-cased}, and
-\texttt{FacebookAI/xlm-roberta-base}. For each checkpoint the tokenizer and
-model use the same pinned commit. The respective revisions in
-\texttt{configs/pilot.toml} are
-\texttt{\seqsplit{b6e1de16c983e0f2c70664591ea3f22810072608}},
-\texttt{\seqsplit{3f076fdb1ab68d5b2880cb87a0886f315b8146f8}}, and
-\texttt{\seqsplit{e73636d4f797dec63c3081bb6ed5c7b0bb3f2089}}.
-Only BERTurk is enabled in the pilot configuration. BERTurk provenance is
-maintainer documentation \citep{dbmdzberturk}; multilingual modeling evidence
-comes from separate studies \citep{pires2019multilingual,conneau2020xlmr}.
+\subsection{How much independent evidence is available?}
+The real test roots contribute 56 forms for \textit{kutu}, 44 for
+\textit{k\"om\"ur}, 8 for \textit{deniz}, 13 for \textit{pencere} and
+12 for \textit{palto}. The first two roots appeared in earlier pilot
+evaluations and together supply 100 of 133 forms per side. Earlier
+pilot scores were known. We treat this run as exploratory and reserve
+fresh families for future independent evaluation.
 
-\paragraph{Alignment and frozen extraction.}
-We tokenize each surface form without truncation using a fast tokenizer and
-original-character offsets. The whole isolated word is the target. Special
-tokens and padding never enter pooling. Unknown target tokens, incomplete
-character coverage and sequences exceeding the configured 64-token limit
-(including special tokens) are excluded with an ID and reason. The encoder
-runs in evaluation mode with parameter gradients disabled inside inference
-mode. Layer 0 is the embedding module output, which can include positional
-and segment contributions; layers 1 through $L$ are Transformer block outputs.
-For target token positions $T_i$ at layer $\ell$, the default representation is
-\(z_i^{(\ell)}=|T_i|^{-1}\sum_{t\in T_i}h_{it}^{(\ell)}\).
-First- and last-subword pooling use separate configurations and cache
-identities. The default batch size is 16; stored vectors are float32.
+\newpage
+\mast{03 \quad METHODS}
+\section{Encoders, probes and comparisons}
+We use frozen BERTurk \citep{dbmdzberturk}, multilingual BERT
+\citep{devlin2019bert,pires2019multilingual} and XLM-R base
+\citep{conneau2020xlmr}. Each model and its fast tokenizer share a pinned
+revision. Each input is one word. We require complete character coverage,
+reject unknown or truncated targets and omit special tokens and padding.
+All three encoders retained all 1,632 forms. At each of 13 layers, including
+the embedding output at layer 0, we average vectors at target positions
+to obtain 768 features. Layer 0 includes positional information.
+Token boundaries can cross morpheme boundaries.
 
-\paragraph{Cache and tokenization audit.}
-Vectors have axes example, layer, hidden dimension and preserve accepted input
-ID order. Each cache snapshots and hashes dataset, source registry and config;
-records model/tokenizer revisions, software, implementation hash, hardware,
-timing and process memory; and hashes vectors and alignment metadata.
-Consumers must verify identity, bytes and ID order before reuse. Excluded
-IDs remain visible, and cross-model comparisons require the intersection of
-eligible IDs. We will report fragmentation and exclusion counts by root type
-and partition after the frozen datasets are available. No such research counts
-or three-model compute measurements are available yet.
-For the prepared pilot, the exporter uses the existing probe handoff order,
-omits training nonce audit rows and removes both eligible pair members of a
-feature bundle if either fails alignment. The per-layer index authenticates
-the prepared handoff along with the other inputs; the probing consumer
-independently reconstructs this exclusion mask.
+\subsection{Prediction tasks}
+We predict noun number, case and possession on every form. Possessor person
+and number apply only to possessed forms. The test counts per side are
+74 singular and 59 plural nouns, 98 possessed and 35 unpossessed nouns.
+The six case counts are 23 nominative, 22 accusative, 24 dative, 25 locative,
+23 ablative and 16 genitive. Possessor counts are 56 first, 34 second and 8
+third person, with 41 singular and 57 plural. Third-person plural possession
+has no unambiguous examples. Person and number labels have support, but
+their joint inventory is incomplete.
 
-\paragraph{Interpretation.}
-Pretraining corpora, vocabulary, language sampling, capacity and training
-budget vary across checkpoints. Performance differences cannot isolate
-multilinguality or tokenization as causal factors. The planned layer-0,
-random-encoder and surface-feature controls are not yet completed experiments.
-Samet's review of the vector/cache interface and final run-linked compute
-and exclusion tables remain required before finalizing this section.
-\subsection{Probes and Generalization Conditions}
-% Samet: frozen encoders, real-only training, root and composition holdouts.
-\subsection{Baselines and Evaluation}
-% Samet: controls, hyperparameter selection, labels, support, uncertainty.
+\subsection{Fit and selection}
+A logistic regression classifier uses standardized encoder features.
+The character baseline uses case-sensitive TF--IDF features over character
+1--4-grams. The majority baseline outputs the most frequent training
+label. We fit transformations and classifiers on real training forms only.
+We select inverse penalty strength from $\{0.01,0.1,1,10,100\}$ by
+real development macro-F1, favoring smaller values in ties. We select one
+layer per task and encoder by mean real development macro-F1 over seeds
+13, 21, 42, 87 and 101, favoring the lower layer in ties. No nonce score
+enters selection.
 
-\section{Results}
-% Add only completed, verified experiment outputs with run identifiers.
+\subsection{Paired uncertainty}
+We define $\Delta=F_{1,\mathrm{real}}-F_{1,\mathrm{nonce}}$ using
+unweighted macro-F1 over a fixed label inventory. For each of 2,000
+draws we sample five whole test pairs with replacement and recompute
+both scores from the resampled confusion counts. We average the
+paired differences over the same five seeds within each draw. A missing
+gold class makes the draw undefined for that task. We report the 2.5th and
+97.5th percentiles of valid draws. With five families these descriptive
+ranges are sensitive to each family and conditional on label coverage.
+They omit uncertainty from splitting, selection and data construction.
 
-\section{Discussion and Limitations}
-% Shared: decodability versus causal use, pretraining exposure uncertainty,
-% surface-form confounds, ambiguity, sample size, and model differences.
+\newpage
+\mast{04 \quad RESULTS}
+\section{Transfer to nonce roots}
+\input{primary-results}
+\newpage
+\mast{05 \quad DIAGNOSTICS}
+\section{Tokenization and controls}
+\input{secondary-results}
+\newpage
+\mast{06 \quad INTERPRETATION}
+\section{Error analysis and limits}
+All five nonce errors made by the selected BERTurk noun-number probe
+at seed 42 concern a single family, the partner of \textit{pencere}.
+For example, the probe assigned singular to \textit{nenlefeler}
+although \textit{-ler} marks plural. The same error recurred with further
+suffixes attached. Treating these as five independent lexical failures
+would obscure the role of the shared stem.
+
+On nonce case prediction, BERTurk repeatedly labeled nominatives as
+accusatives. The bare form \textit{gupu} illustrates the difficulty of a
+vowel-final root. A final high vowel may also express accusative case.
+This example is compatible with an ending-based shortcut, but a single
+prediction cannot identify a mechanism. The error tables group decisions
+by suffix count, vowel harmony class and subword count for follow-up.
+
+The extension used more inflections of the original families and selected
+well-supported patterns for the added families. This choice couples root
+identity to the number of available forms. A classifier can exploit
+such regularities. Real and nonce words also share endings that let a
+character model succeed. Comparing checkpoints cannot isolate the effects
+of training language, corpus exposure or tokenization.
 
 \section{Conclusion}
-% Shared: write after the evidence is available.
+The answer depends on which feature we ask the classifier to recover.
+For case, all three encoders improved on the character score on nonce
+roots. For noun number, the character classifier was perfect on that test
+slice. These findings support an evaluation that reports both sides of a
+root substitution, the strongest simple baseline, and the number of
+independent families. They leave the broader question of grammatical
+rule learning open.
 
+\section{Reproduction and attribution}
+Run \rid{} used source commit \texttt{3955785} and
+\texttt{expanded.toml}. The data SHA-256 begins \texttt{dccefd9448065bad}.
+The accompanying record contains hashes, environment details and commands.
+We selected noun coordinates from UD Turkish GB by \c{C}a\u{g}r{\i}
+\c{C}\"oltekin, based on examples from G\"oksel and Kerslake,
+under \href{https://creativecommons.org/licenses/by-sa/4.0/}{CC BY-SA 4.0}.
+We generated inflections, nonce partners and labels. We used the Zemberek
+dictionary locally. The team used Codex for software, analysis and
+manuscript preparation. Team cross-review and an independent rerun remain
+pending.
+\newpage
+\mast{07 \quad REFERENCES}
+\begingroup
+\small
 \bibliographystyle{plainnat}
 \bibliography{references}
-
-\appendix
-\section{Annotation Guidelines and Reproducibility Details}
-% Schema versions, examples, review decisions, configurations, environment,
-% compute budget, exclusions, additional layer results, and failed runs.
+\endgroup
 \end{document}
