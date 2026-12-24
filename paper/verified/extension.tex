@@ -1,30 +1,30 @@
 \section{A Second Inventory With Balanced Cases}
 \subsection{Construction and quality control}
-We repeated the case comparison on a separate inventory with equal
-numbers of forms per stem. We excluded roots and surface forms from
-the pilot and an earlier candidate packet. We drew regular nouns from
-Turkish GB and screened against that treebank, the Zemberek dictionary,
-and the training portion of UD Turkish BOUN~\cite{boun,enhancements}.
-For each real stem we also counted nominal lemma occurrences in BOUN.
-These counts provide a corpus frequency proxy. They do not measure
-exposure during pretraining.
+Of 953 Turkish GB noun lemmas, 436 passed the initial filters.
+We required dictionary support and 3--9 letters, excluded stems
+ending in \emph{p, \c{c}, k, t} and applied a manual exclusion list.
+We rejected root prefix overlaps and surface collisions with the
+pilot and an earlier candidate set. These checks can miss derivational
+relationships. We screened nonce forms against
+GB, Zemberek and the training split of UD Turkish BOUN~\cite{boun,enhancements}.
+BOUN training counts of noun lemmas served as a frequency proxy.
 
-The new generator retained 280 candidate pairs. Each stem contributes
-five forms for each of six cases, for 16,800 candidate words. For
-possessed forms we used first-person singular, first-person plural,
-and second-person plural possessors. Zeyrek 0.1.3~\cite{zeyrek}
-returned the target reading for all 8,400 real forms and no analysis
-for their nonce partners. Zeyrek shares resources with Zemberek.
-These checks are dependent, and a form can have competing readings.
+We retained 280 candidate pairs (16,800 forms). Each stem has
+five bundles per case. The 30 bundles include four without possession,
+nine with first-person singular, nine with first-person plural and eight
+with second-person plural possessors. Zeyrek 0.1.3~\cite{zeyrek} returned the target
+reading for all 8,400 real forms and no analysis for their nonce
+partners. It returned multiple analyses for 2,544 real forms.
+These need not differ in case. Zeyrek shares resources with Zemberek.
 
 We replaced the original plan for exhaustive review with a targeted
 audit. We flagged 108 matched items from 69 families for possible
 alternative cases, lexical resemblance, or pronunciation concerns.
 We also sampled one item from each of 24 randomly selected unflagged
-families. Three reviewers each examined 62 cards. Two reviewers saw
-each card, including the proposed analyses. One decision covered all
-displayed items on a card. This audit measured judgments of
-acceptability. Reviewers could see the reference labels.
+families. The 93 cards showed 264 forms. Each of three reviewers
+saw 62 cards. Two reviewers assessed each card. Each gave one
+acceptability judgment for the entire card and could see the proposed
+labels.
 
 Both reviewers accepted 51 of 69 flagged cards and 21 of 24 random
 cards. The other 21 cards had one acceptance and one rejection each.
@@ -32,24 +32,26 @@ Observed agreement was 77.4\%. Pairwise Cohen's $\kappa$ values were
 $-.148$, $0$, and $0$ across 31 shared cards per reviewer pair.
 One reviewer accepted every card. The absence of positive
 chance-corrected agreement limits confidence in the screening.
-All three disagreements in the random sample concerned pronounceability.
-We excluded all 21 disputed families. This conservative filter may
-select easier nonce stems.
+We excluded all 21 disputed families for possible alternative case
+readings (10), resemblance to words or names (7), or pronunciation
+concerns (4, including all three random-sample disputes). This
+filter may favor easier nonce stems.
 
 We chose this exclusion rule after observing the reviews and before
 scoring. The study was not preregistered.
 
 \subsection{Allocation and estimands}
-We selected 240 of the remaining 259 pairs by seeded hash ranking
-(seed 4821). We sorted by vowel and ending group and real lemma
-frequency. Within each block of ten pairs, we assigned four to training,
-one to development, and five to test using a second seeded ordering.
+Seeded hash ranking (4821) selected 240 of the 259 remaining pairs,
+leaving 19 in reserve. We sorted by final vowel class, stem ending
+and lemma frequency. A second seeded ordering within blocks of ten
+assigned 96 pairs to training, 24 to development and 120 to test
+(4/1/5 per block). Each pair stayed intact.
 Of the resulting 14,400 forms, 184 from 65 pairs appeared in the
 human audit. The remaining 14,216 rely on generation and automatic
 checks. This evaluation is exploratory.
 
-We fit on 2,880 real forms and selected $C$ on 720 other real forms.
-We evaluated 120 held-out families with 3,600 forms per condition.
+We fit on 2,880 real forms and selected $C$ on 720 other real forms
+(480 and 120 per case). Each test side had 3,600 forms (600 per case).
 We fixed BERTurk, mBERT, and XLM-R at layers 2, 5, and 1, respectively,
 using the pilot choices. We compared mean and last-subword pooling
 at those layers with separate development selection of $C$. The
@@ -96,8 +98,8 @@ Of 50 errors made by the two-character model on nonce words, 46
 occurred on the 120 bare stems. Accuracy was 61.7\% on these stems
 and 99.9\% on the 3,480 affixed nouns. All 49 final bigrams in the
 affixed subset had a single observed case each. Including bare stems
-made 22 of 95 bigrams ambiguous. The inventory omits third-person
-possessors and all unpossessed accusatives and genitives. BERTurk's error rate also varied
+made 22 of 95 bigrams ambiguous. All accusatives and genitives in
+this inventory carry possessive marking. BERTurk's error rate also varied
 with the number of suffixes (Fig.~\ref{fig:chain}). Its mean-pooled
 nonce error rates were 5.1\%, 8.7\%, and 8.5\% for real lemma counts
 of zero, one to four, and five or more, respectively. The groups
@@ -126,6 +128,7 @@ differ in case composition and stem identity.
 We divided the 30 bundles into two disjoint panels of 12 and a common
 set of six. Each panel includes two examples per case with matched
 marginal distributions of noun number, possessor, and suffix count.
+Every morpheme in a withheld bundle still occurs in training.
 We trained two classifiers on the same 96 roots, each with one panel
 plus the common set (1,728 real forms). We tested only the two panels,
 giving 24 items per test stem. For every item we compared predictions
