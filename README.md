@@ -296,11 +296,11 @@ The paper will report what the experiments actually support. Negative or mixed f
 
 ## Team
 
-| Member | Student ID | Initial work-package lead | Cross-reviewer |
-| --- | --- | --- | --- |
-| Halil Abacı | 220401025 | Data, morphology, screening, and split construction | Fatmanur |
-| Fatmanur Bulut | 230401034 | Encoders, token alignment, and layer representations | Samet |
-| Samet Ünsal | 220401082 | Probing, baselines, evaluation, and integration | Halil |
+| Member | Initial work-package lead | Cross-reviewer |
+| --- | --- | --- |
+| Halil Abacı | Data, morphology, screening, and split construction | Fatmanur |
+| Fatmanur Bulut | Encoders, token alignment, and layer representations | Samet |
+| Samet Ünsal | Probing, baselines, evaluation, and integration | Halil |
 
 The [team plan](docs/TEAM_PLAN.md) defines concrete deliverables, paper sections, handoffs, and a proposed first seven working days. The allocation is an initial proposal for team review; literature review, morphological validation, and manuscript discussion are shared responsibilities.
 
