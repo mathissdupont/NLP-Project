@@ -143,9 +143,10 @@ subwords on real inputs and 3.49 on nonce inputs. For mBERT the
 corresponding means are 4.26 and 3.80, and for XLM-R they are 2.85
 and 3.25. A control using character count, subword count, and their
 ratio achieves .160--.176. Randomly initialized encoders with the
-same tokenizers and final-layer mean pooling yield .462--.733.
-These controls leave room for signals from segmentation and the
-architecture alone.
+same tokenizers, initialization seed 42, and final-layer mean pooling
+yield .462--.733. Such controls retain learned token inventories.
+They show that predictive cues can be accessible without pretrained
+encoder weights; they do not isolate tokenization from architecture.
 
 \subsection{Holding out suffix combinations}
 The initial root split exposes the classifier to every test feature
@@ -200,6 +201,17 @@ two sides because the gold labels match. In the original split the
 majority classifier has a zero gap and only .049 macro-F1. Absolute
 performance and the transfer difference answer separate questions.
 
+Turkish agglutination places many inflectional cues near the word ending,
+which could favor last-subword pooling when segmentation preserves those
+cues. Last-subword probes scored higher than mean-pooled probes for all
+three encoders on balanced-inventory nonce forms
+(Table~\ref{tab:balanced}), yet mean pooling scored higher for BERTurk
+on BOUN development tokens (Table~\ref{tab:natural}). Any advantage of
+retaining the final subword may therefore depend on the dataset and how
+its forms are tokenized. These comparisons are descriptive and establish
+neither a causal effect of tokenization nor statistical significance, so
+no pooling method should be regarded as generally superior.
+
 \subsection{Scope of the evidence}
 
 The experiment measures decodability from isolated regular nouns.
@@ -214,6 +226,42 @@ inspection of pilot results. This study provides exploratory evidence
 on two curated inventories and two splits of one corpus. It cannot establish generalization to an
 unrestricted lexicon or identify the computations performed
 inside an encoder.
+
+\subsection{Reproducibility scope}
+We independently refit probes using archived vectors, recomputed
+scores from recorded predictions, and repeated the random-encoder
+controls. These checks are distinct from a fresh pretrained extraction.
+The selected Table~\ref{tab:initial} results and the grouped
+comparisons agree with the historical results, although 20 of 488,720
+pilot predictions differ at unselected layers. In the balanced study,
+10 of 11 pipeline prediction files match; under the same development-only
+selection rule, XLM-R last selects $C=1$ rather than $C=10$, changing
+37 of 7,200 predictions (nonce macro-F1 .978525 to .979082).
+The tables retain the historical estimates.
+
+The original BOUN development vectors and individual predictions are
+unavailable. A separately generated vector/prediction set reproduces
+the historical aggregate scores for all nine methods. Independent
+refitting matches five of six encoder prediction sets; for XLM-R last,
+the new selection changes 167 of 3,502 predictions relative to that
+reproduction set and macro-F1 changes from .807710 to .799825.
+With the historical $C=10$ fixed only for a diagnostic, five
+predictions still differ. The assessed point-estimate rankings remain
+unchanged, but the exact numerical cause is unresolved; historical
+optimizer and intermediate-precision records are missing. BOUN test
+scores and sentence-resampling results match when recalculated from
+archived predictions, not from a new end-to-end run.
+
+The recorded CPU pilot stack is specified in
+\texttt{requirements/matrix-windows-py312.txt}. The random-encoder
+replay used macOS/ARM with PyTorch 2.14.1 instead of the historical
+Windows/AMD64 and PyTorch 2.15.0. All 15 control cells match in
+predictions and evaluation scores; historical random vectors are
+unavailable for direct comparison. Sequential encoder passes took
+8.95--12.92 seconds with peak process memory of 807--1,922 MiB
+in the repeat. These measurements describe the repeat, not historical
+resource use. The available records do not establish full
+end-to-end reproducibility across environments.
 
 \section{Conclusion}
 The last letter and bigram yielded .969 macro-F1 in the pilot and .986 in the balanced evaluation. In both studies about 98.5\% of final bigrams survived stem replacement. Evaluating

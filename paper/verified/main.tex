@@ -141,21 +141,46 @@ For example, $E_2$ for both ablative forms in the introduction contains
 The classifier receives no gold segmentation, lemma, pair identity,
 or grammatical features as input.
 
-We represent isolated words with frozen BERTurk~\cite{berturk},
-multilingual BERT (mBERT)~\cite{bert,mbert}, and XLM-R base~\cite{xlmr}.
-We average all aligned target subwords at each layer, excluding special
-symbols and padding. All 1,632 inputs had complete coverage for each
-tokenizer. The 13 candidate representations include the embedding output
-(layer 0) and 12 transformer layers. Each vector has 768 dimensions.
+We compare Turkish-specific BERTurk~\cite{berturk} with two multilingual
+encoders, mBERT~\cite{bert,mbert} and XLM-R base~\cite{xlmr}.
+We pin each encoder and its fast tokenizer to the same checkpoint
+revision (respectively \texttt{b6e1de16}, \texttt{3f076fdb}, and
+\texttt{e73636d4}; full identifiers and hashes are in
+\href{https://github.com/mathissdupont/NLP-Project/blob/3c4fc612990d1a4ae1f13b527cc2cd0c6a6e3c5e/configs/expanded.toml}{\texttt{configs/expanded.toml}}).
+BERTurk and mBERT use WordPiece; XLM-R uses SentencePiece with a
+unigram model. Their learned token inventories need not respect morpheme
+boundaries. The checkpoints also differ in pretraining data, parameter
+counts, and tokenization, so differences cannot be attributed solely to
+monolingual versus multilingual training.
 
-We fit an L2-regularized logistic classifier. Vector standardization and
+Encoders run in evaluation mode without updating their weights.
+Inputs are isolated, case-preserving words. We tokenize without
+truncation, require complete character-offset coverage, reject unknown
+target tokens and inputs exceeding 64 positions including special
+symbols, and exclude special symbols and padding from pooling.
+All 1,632 pilot inputs and all 14,400 balanced-inventory forms met
+the alignment requirements for all three tokenizers. The pilot
+averages aligned subword vectors at each of 13 representation levels:
+the embedding output (layer 0) and the 12 Transformer blocks.
+Each pooled vector has 768 dimensions. Separate diagnostics compare
+first, mean, and last target subwords at layer 12; the balanced and
+corpus analyses compare mean and last at the pilot-selected layers
+2, 5, and 1, respectively. Last-subword pooling selects a
+contextualized token representation, not a gold morphological suffix.
+
+We fit an L2-regularized linear logistic probe using L-BFGS,
+with a maximum of 2,000 iterations. Vector standardization and
 TF--IDF estimation use the fitting partition alone. We select
 $C\in\{0.01,0.1,1,10,100\}$ by macro-F1 on real development forms,
-breaking ties in favor of smaller $C$. We choose the layer with the
-highest real development score, preferring the lower layer in ties.
-The initial experiment averages development scores across solver seeds
-13, 21, 42, 87, and 101. The reanalysis uses seed 42 and repeats
-selection within each fold. Nonce predictions never enter tuning.
+breaking ties in favor of smaller $C$, without refitting on development
+data. We choose the layer with the highest real development score,
+preferring the lower layer in ties. The initial experiment averages
+development scores across solver seeds 13, 21, 42, 87, and 101.
+The reanalysis uses seed 42 and repeats selection within each fold.
+Nonce predictions never enter tuning. Separate pooling conditions
+have independently fitted probes. Performance measures linear
+decodability under this protocol, not evidence that the encoder
+itself uses a morphological rule.
 
 We report all pilot layers and all five solver seeds in the
 supplementary profiles. For each of the five tasks, the initial

@@ -11,6 +11,12 @@ nonalphabetic forms. All three tokenizers fully covered the remaining
 3,502 tokens. We also excluded occurrences whose lemma exactly
 matched a real training or development root in the balanced study,
 leaving 3,371 tokens in a sensitivity analysis.
+Across the 3,502 common tokens, mean subword counts are 1.418,
+2.491, and 1.848 for BERTurk, mBERT, and XLM-R; 2,326, 626,
+and 1,358 tokens, respectively, have a single aligned subword.
+These occurrence-weighted counts include repeated word forms.
+They describe segmentation differences, not their causal effect
+on decoding.
 
 \begin{table}[!t]
 \caption{Case macro-F1 on isolated corpus tokens. The last column
