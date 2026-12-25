@@ -23,8 +23,6 @@ ml = [
     "transformers",
     "scikit-learn",
     "numpy",
-    "pandas",
-    "matplotlib",
     "sentencepiece",
 ]
 
