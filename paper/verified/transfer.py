@@ -22,16 +22,23 @@ def represent(spec, texts):
     with torch.inference_mode():
         for start in range(0, len(texts), 64):
             xs = texts[start:start + 64]
-            batch = tok(xs, padding=True, truncation=False, return_offsets_mapping=True,
+            batch = tok(xs, padding=False, truncation=False, return_offsets_mapping=True,
                         return_special_tokens_mask=True)
-            hidden = enc(**{k: torch.tensor(v) for k, v in batch.items() if k in tok.model_input_names},
-                         output_hidden_states=True).hidden_states[layer]
+            accepted, positions, inputs = [], [], []
             for j, word in enumerate(xs):
                 try:
                     idx = align_word(word, {k: v[j] for k, v in batch.items()},
                                      unknown_id=tok.unk_token_id, max_length=64)
                 except AlignmentError:
                     continue
+                accepted.append(word)
+                positions.append(idx)
+                inputs.append({k: batch[k][j] for k in tok.model_input_names if k in batch})
+            if not accepted:
+                continue
+            padded = tok.pad(inputs, padding=True, return_tensors="pt")
+            hidden = enc(**padded, output_hidden_states=True).hidden_states[layer]
+            for j, (word, idx) in enumerate(zip(accepted, positions, strict=True)):
                 vectors[word] = (hidden[j, idx].mean(0).numpy().copy(), hidden[j, idx[-1]].numpy().copy())
     return vectors
 
