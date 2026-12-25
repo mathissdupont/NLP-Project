@@ -34,7 +34,7 @@ python paper/verified/check_corpus.py .cache/tr_boun-ud-dev.conllu .cache/tr_bou
 
 The six labels follow the [Turkish UD case definitions](https://universaldependencies.org/tr/feat/Case.html). Other labels such as `Ins` fall outside this task. The regular-stem checks cover [harmony across successive suffixes](https://www.laits.utexas.edu/phonology/turkish/harmony4.html) and [voicing alternations](https://www.laits.utexas.edu/phonology/turkish/turk_plosive1.html). A nominative can carry plural or possessive suffixes. Only an unpossessed singular nominative is bare in this design.
 
-The public checks cannot validate individual votes, reconstruct the selected families or rule out leakage in the actual split. The [private replay](../expanded/README.md#private-replay) must check the archived inputs, exclusions, membership and original split. The exploratory crossed panels differ from the separate development and test holdouts in the [original protocol](../../docs/RESEARCH_PROTOCOL.md). The D015 report retains `release: false`.
+Public checks alone cannot reconstruct family membership. The [private data audit](../../reports/D015/data-audit.md) checks the saved split and regenerates the candidate pool and review cards without using individual votes. The [full replay](../expanded/README.md#private-replay) additionally needs the original votes and model inputs. The exploratory crossed panels differ from the separate development and test holdouts in the [original protocol](../../docs/RESEARCH_PROTOCOL.md). The D015 report retains `release: false`.
 
 ## Reproduction
 

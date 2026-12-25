@@ -8,6 +8,8 @@ pilot and an earlier candidate set. These checks can miss derivational
 relationships. We screened nonce forms against
 GB, Zemberek and the training split of UD Turkish BOUN~\cite{boun,enhancements}.
 BOUN training counts of noun lemmas served as a frequency proxy.
+Pairing stopped at 280 pairs. Before that point we dropped 11
+lemmas for collisions and ten for lack of a suitable partner.
 
 We retained 280 candidate pairs (16,800 forms). Each stem has
 five bundles per case. The 30 bundles include four without possession,
@@ -32,10 +34,10 @@ Observed agreement was 77.4\%. Pairwise Cohen's $\kappa$ values were
 $-.148$, $0$, and $0$ across 31 shared cards per reviewer pair.
 One reviewer accepted every card. The absence of positive
 chance-corrected agreement limits confidence in the screening.
-We excluded all 21 disputed families for possible alternative case
-readings (10), resemblance to words or names (7), or pronunciation
-concerns (4, including all three random-sample disputes). This
-filter may favor easier nonce stems.
+We excluded all 21 disputed families. The recorded objections
+concerned alternative case readings (10), resemblance to words
+or names (7), and pronunciation (4). This filter may favor easier
+nonce stems.
 
 We chose this exclusion rule after observing the reviews and before
 scoring. The study was not preregistered.
@@ -46,9 +48,12 @@ leaving 19 in reserve. We sorted by final vowel class, stem ending
 and lemma frequency. A second seeded ordering within blocks of ten
 assigned 96 pairs to training, 24 to development and 120 to test
 (4/1/5 per block). Each pair stayed intact.
-Of the resulting 14,400 forms, 184 from 65 pairs appeared in the
-human audit. The remaining 14,216 rely on generation and automatic
-checks. This evaluation is exploratory.
+Of the 14,400 selected forms, reviewers saw 184 from 65 pairs.
+The other 14,216 relied on automatic checks alone. The screening
+code flagged possible alternative nominal cases for 47 retained
+real forms (18 training, three development, 26 test). We scored
+the intended readings. Card acceptance does not establish a
+unique analysis in isolation. This evaluation is exploratory.
 
 We fit on 2,880 real forms and selected $C$ on 720 other real forms
 (480 and 120 per case). Each test side had 3,600 forms (600 per case).
