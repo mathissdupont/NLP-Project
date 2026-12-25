@@ -1,5 +1,5 @@
 table,artifact,gold_reference_rescoring,independent_classifier_fitting,pretrained_encoder_extraction,random_encoder_extraction,overall
-I,verified,verified_reference_labels,partial_whole_matrix_selected_exact,not_repeated,completed_auxiliary,partial overall; displayed selected table exact
+I,verified,verified_reference_labels,partial_whole_matrix_selected_exact,not_repeated,completed_auxiliary,partial overall; displayed selected table exact; 975 saved-vector encoder / 25 character n-gram / 25 majority conditions
 II,verified,verified_during_refit,completed_exact,not_repeated,not_applicable,exact conditional on saved vectors
 III,verified,derived_verified,not_applicable,not_repeated_inherited,not_applicable,derived numerical reproduction exact
 IV,verified,verified_exploratory,partial,not_repeated,not_applicable,partial
