@@ -86,20 +86,26 @@ and balance competing cases within ambiguous endings.
 \section{Data and Experimental Design}
 \subsection{Paired nouns}
 We drew real noun lemmas from the Universal Dependencies Turkish GB
-treebank~\cite{gb}. We generated a nonce partner by changing consonants
-immediately before vowels while preserving the vowel sequence. We
-screened candidates against Turkish GB forms and lemmas and the Zemberek
-master dictionary~\cite{zemberek}. Negative lookups cannot rule out proper
-names, unrecorded uses, or exposure during pretraining.
+treebank~\cite{gb}. We use \emph{root} for the input lemma or its
+nonce partner. A seeded substitution changes each consonant immediately
+before a vowel, preserving length, vowel positions and the final
+letter. We checked nonce forms against Turkish GB forms and lemmas
+and the Zemberek master dictionary~\cite{zemberek}. A negative lookup
+cannot rule out names, unrecorded uses or pretraining exposure.
 
-Our generator applies number, possession, and case in order, updating vowel
-harmony and consonant voicing at each boundary. Each initial paradigm
-crosses two noun numbers, seven possession states, and six cases. We omit
-a combination on both sides when distinct analyses yield the same form
-within a paradigm. This choice reduces ambiguity, particularly for
-possession, and can make decoding easier. We sample matching combinations
-for the two stems. The resulting 36 pairs contribute 7 to 56 forms per
-stem, for 816 matched items and 1,632 distinct words.
+For regular stems we apply number, possession and case in that
+order, following the grammar underlying Turkish GB~\cite{gb}.
+The preceding vowel determines suffix harmony at each step.
+Locative and ablative suffixes begin with \emph{t} after voiceless
+consonants and \emph{d} elsewhere. Nominative has no case suffix
+even on possessed or plural nouns. We cross two noun numbers, seven
+possession states (including absence) and six selected cases. If two of
+these 84 analyses coincide in surface form, we omit the conflicting
+bundles on both sides. For instance, \emph{evi} can be an unpossessed
+accusative or a nominative with a third-person singular possessor. This filter
+can simplify decoding. Sampling the same bundles for each partner
+yields 7 to 56 forms per stem across 36 pairs (816 matched items,
+1,632 distinct words).
 
 Three individual review files cover the first 328 words. For 278,
 acceptance decisions and analyses agreed with the reference. The team
